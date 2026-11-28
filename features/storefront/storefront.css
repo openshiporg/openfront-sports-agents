@@ -11,3 +11,9 @@ body:has(.shop) { --primary: #18181b; --primary-foreground: #fff; --ring: #18181
 .shop a:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; border-radius: 4px; }
 .shop .link { text-decoration: underline; text-decoration-color: rgb(24 24 27 / 0.3); text-underline-offset: 3px; }
 .shop .link:hover { text-decoration-color: currentColor; }
+/* Phone menu drawer. */
+@keyframes shop-drawer-in { from { transform: translateX(100%); } }
+@keyframes shop-fade-in { from { opacity: 0; } }
+.shop-drawer[data-state='open'] { animation: shop-drawer-in 220ms cubic-bezier(0.32, 0.72, 0, 1); }
+.shop-fade[data-state='open'] { animation: shop-fade-in 180ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .shop-drawer, .shop-fade { animation: none !important; } }
