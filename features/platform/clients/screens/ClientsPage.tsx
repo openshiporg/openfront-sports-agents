@@ -28,7 +28,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   return (
     <PlatformPage title="Clients">
       <div className="space-y-2">
-        <div className={track}>{STATUSES.map((s) => <Link key={s} href={href({ status: s })} className={pill((status || 'all') === s)}>{s}</Link>)}</div>
+        <div className={track}>{STATUSES.map((s) => <Link key={s} href={href({ status: s })} className={pill((status || 'all') === s) + ' capitalize'}>{s}</Link>)}</div>
         <div className={track}>
           <Link href={href({ league: 'all' })} className={pill(!league)}>All leagues</Link>
           {leagues.map((l) => <Link key={l} href={href({ league: l })} className={pill(league === l)}>{l}</Link>)}
