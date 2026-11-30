@@ -16,7 +16,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: Pr
   return (
     <PlatformPage title="Contracts">
       <div className="inline-flex max-w-full flex-wrap gap-1 rounded-lg bg-muted p-1">
-        {STATUSES.map((s) => <Link key={s} href={s === 'all' ? '/dashboard/platform/contracts' : `/dashboard/platform/contracts?status=${s}`} className={`rounded-md px-3 py-1.5 text-sm ${(active || 'all') === s ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground'}`}>{s}</Link>)}
+        {STATUSES.map((s) => <Link key={s} href={s === 'all' ? '/dashboard/platform/contracts' : `/dashboard/platform/contracts?status=${s}`} className={`rounded-md px-3 py-1.5 text-sm ${(active || 'all') === s ? 'bg-background font-medium shadow-sm' : 'text-muted-foreground'} capitalize`}>{s}</Link>)}
       </div>
       <Section title="Playing contracts" hint={String(data.playingContracts.length)}>
         <Row className="justify-end"><DraftContract athletes={data.athletes} teams={data.teams} /></Row>

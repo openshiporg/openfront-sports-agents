@@ -19,7 +19,7 @@ export function InquiryForm({ athleteId, athleteName, formKey }: { athleteId: st
       <div><label htmlFor="iq-name" className={label}>Your name</label><Input id="iq-name" name="name" defaultValue={v.name} autoComplete="name" required maxLength={120} /></div>
       <div><label htmlFor="iq-email" className={label}>Work email</label><Input id="iq-email" name="email" defaultValue={v.email} type="email" autoComplete="email" required /></div>
       <div><label htmlFor="iq-org" className={label}>Brand or company <span className="font-normal text-zinc-500">(optional)</span></label><Input id="iq-org" name="organization" defaultValue={v.organization} autoComplete="organization" maxLength={160} /></div>
-      <div><label htmlFor="iq-msg" className={label}>What you have in mind</label><Textarea id="iq-msg" name="message" defaultValue={v.message} rows={5} required maxLength={2000} /></div>
+      <div><label htmlFor="iq-msg" className={label}>What you have in mind</label><Textarea id="iq-msg" className="md:text-base" name="message" defaultValue={v.message} rows={5} required maxLength={2000} /></div>
       {state.error ? <p role="alert" className="text-sm text-red-700">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Send inquiry'}</Button>
     </form>

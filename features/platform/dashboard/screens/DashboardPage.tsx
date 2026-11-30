@@ -40,7 +40,7 @@ export default async function DashboardPage() {
         <Stat label="Commission receivable" value={money(receivable)} sub={`${data.open.length} open invoices`} />
         <Stat label="Expected, next 90 days" value={money(expected)} sub={`${data.upcoming.length} scheduled payments`} />
         <Stat label="Overdue payments" value={String(data.overdue.length)} sub={money(overdueGross)} />
-        <Stat label="Deliverables this week" value={String(data.deliverables.length)} />
+        <Stat label="Deliverables due or overdue" value={String(data.deliverables.length)} sub="through next 7 days" />
       </div>
 
       {data.missing.deals.length > 0 && (
@@ -70,7 +70,7 @@ export default async function DashboardPage() {
       <Section title="Overdue payments">
         {data.overdue.length ? data.overdue.slice(0, 8).map((p: any) => (
           <Row key={p.id} href={link(p.athlete?.id ? `/dashboard/platform/clients/${p.athlete.id}?tab=payments` : '/dashboard/platform/commissions?tab=payments')}>
-            <Cell>{p.athlete?.fullName ?? 'Scheduled payment'}</Cell>
+            <Cell>{p.athlete?.fullName ?? 'Client payment'}</Cell>
             <Cell muted>Due {day(p.dueAt)}</Cell>
             <Cell className="tabular-nums">{money(p.grossCents)}</Cell>
           </Row>
@@ -78,11 +78,11 @@ export default async function DashboardPage() {
       </Section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Section title="Deliverables due this week">
+        <Section title="Deliverables due or overdue">
           {data.deliverables.length ? data.deliverables.map((d: any) => (
             <Row key={d.id} href={link('/dashboard/platform/endorsements?tab=deliverables')}>
               <Cell>{d.deal?.athlete?.fullName} <span className="text-muted-foreground">for {d.deal?.brand?.name}</span></Cell>
-              <Cell muted>{d.kind.replaceAll('_', ' ')} · {day(d.dueAt)}</Cell>
+              <Cell muted>{d.kind.replaceAll('_', ' ')} · {new Date(d.dueAt) < now ? 'overdue since ' : ''}{day(d.dueAt)}</Cell>
             </Row>
           )) : <Empty>No deliverables due</Empty>}
         </Section>

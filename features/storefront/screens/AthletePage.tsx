@@ -10,7 +10,7 @@ type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getAthlete((await params).id)
-  return { title: data?.athlete ? [data.athlete.fullName, data.name].filter(Boolean).join(' · ') : 'Athlete' }
+  return { title: data?.athlete ? [data.athlete.fullName, data.name].filter(Boolean).join(' · ') : 'Page not found' }
 }
 
 const networks: Record<string, [string, string]> = { instagram: ['Instagram', 'https://instagram.com/'], tiktok: ['TikTok', 'https://tiktok.com/@'], x: ['X', 'https://x.com/'], twitter: ['X', 'https://x.com/'], youtube: ['YouTube', 'https://youtube.com/@'] }
