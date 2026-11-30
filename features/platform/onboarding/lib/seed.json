@@ -1338,6 +1338,9 @@
         "deliverables": []
       }
     ],
+    "staffAssignments": {
+      "perPerson": 3
+    },
     "splits": [
       {
         "athlete": "Jalen Carter",
@@ -1672,6 +1675,9 @@
         ]
       }
     ],
+    "staffAssignments": {
+      "perPerson": 3
+    },
     "splits": [
       {
         "athlete": "Terrence Fields",

@@ -42,6 +42,29 @@ const handlers: Record<string, Handler> = {
     const user = await must(db, 'user', {email: d.userEmail}, 'Agent');
     return findOrCreate(db, 'agentCertification', {number: d.number}, {userId: user.id, body: d.body, number: d.number, issuedAt: dt(d.issuedAt), expiresAt: d.expiresInDays != null ? days(d.expiresInDays) : dt(d.expiresAt), status: d.status || 'active'});
   },
+  // Every Agent or Marketing Rep login with no clients gets real ones: added as support staff on up to
+  // perPerson athletes that a colleague in the same role already works with (lead, support or deal owner).
+  // Idempotent: people who already have clients are left alone. Owner decision 2026-11-30 (Board #213).
+  async StaffAssignments(c, d) {
+    const db = c.prisma;
+    const perPerson = Math.max(1, Math.min(10, Number(d?.perPerson) || 3));
+    const roleNames: string[] = Array.isArray(d?.roles) && d.roles.length ? d.roles : ['Agent', 'Marketing Rep'];
+    const users = await db.user.findMany({where: {role: {name: {in: roleNames}}}, orderBy: {createdAt: 'asc'}, select: {id: true, roleId: true, athlete_leadAgent: {select: {id: true}}, athlete_supportStaff: {select: {id: true}}}});
+    const has = (u: any) => u.athlete_leadAgent.length + u.athlete_supportStaff.length > 0;
+    let assigned = 0;
+    for (const u of users.filter((x: any) => !has(x))) {
+      const peers = users.filter((p: any) => p.roleId === u.roleId && p.id !== u.id && has(p));
+      let ids = [...new Set(peers.flatMap((p: any) => [...p.athlete_leadAgent, ...p.athlete_supportStaff].map((a: any) => a.id)))];
+      if (ids.length < perPerson && peers.length) {
+        const owned = await db.endorsementDeal.findMany({where: {ownerId: {in: peers.map((p: any) => p.id)}}, select: {athleteId: true}});
+        ids = [...new Set([...ids, ...owned.map((o: any) => o.athleteId).filter(Boolean)])];
+      }
+      if (!ids.length) continue;
+      const pick = await db.athlete.findMany({where: {id: {in: ids}}, orderBy: {fullName: 'asc'}, take: perPerson, select: {id: true}});
+      for (const a of pick) { await db.athlete.update({where: {id: a.id}, data: {supportStaff: {connect: {id: u.id}}}}); assigned++; }
+    }
+    return {id: 'staff-assignments', assigned};
+  },
   async Team(c, d) {
     return findOrCreate(c.prisma, 'team', {name: d.name, league: d.league}, d);
   },

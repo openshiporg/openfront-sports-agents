@@ -37,7 +37,7 @@ export function useOnboardingApi(p: Props) {
       // Ordered phases: each section's records exist before dependants reference them.
       const phases = SECTION_DEFINITIONS.filter((s) => data[s.type] && (!Array.isArray(data[s.type]) || data[s.type].length || s.type === 'contacts')).map((section) => async () => {
         p.setProgress(`Saving ${section.label.toLowerCase()}...`);
-        const records = section.type === 'agency' || section.type === 'money' ? [data[section.type]] : data[section.type];
+        const records = section.type === 'agency' || section.type === 'money' || section.type === 'staffAssignments' ? [data[section.type]] : data[section.type];
         const names = getItemsFromJsonData(data, section.type);
         if (section.type === 'money') {
           names.forEach((n) => p.setItemLoading(section.type, n));

@@ -14,6 +14,7 @@ export const SECTION_DEFINITIONS: { id: number; type: string; label: string; ent
   { id: 9, type: 'brands', label: 'Brands', entity: 'Brand' },
   { id: 10, type: 'contracts', label: 'Playing contracts', entity: 'PlayingContract' },
   { id: 11, type: 'deals', label: 'Endorsement deals', entity: 'EndorsementDeal' },
+  { id: 15, type: 'staffAssignments', label: 'Clients for every agent and rep', entity: 'StaffAssignments' },
   { id: 12, type: 'splits', label: 'Agent splits', entity: 'AgentSplit' },
   { id: 13, type: 'paymentProviders', label: 'Payment providers', entity: 'PaymentProvider' },
   { id: 14, type: 'money', label: 'Schedules, invoices and ledger', entity: 'Money' },
