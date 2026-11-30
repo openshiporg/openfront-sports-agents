@@ -22,7 +22,7 @@ export async function ItemPage({ params }: ItemPageParams) {
   const listKey = resolvedParams.listKey
   const itemId = resolvedParams.id
 
-  const list = await getListByPath(listKey)
+  const list = await getListByPath(listKey, { includeHidden: true })
 
   // A hidden list is a 404, except a person's own profile (the user menu links to it).
   if (!list) notFound()

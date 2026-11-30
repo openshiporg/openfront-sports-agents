@@ -7,7 +7,7 @@
 import { safeErrorSummary } from '@/features/dashboard/lib/security';
 import { getAdminMetaAction } from './getAdminMetaAction'
 
-export async function getListByPath(path: string) {
+export async function getListByPath(path: string, options: { includeHidden?: boolean } = {}) {
   try {
     const response = await getAdminMetaAction()
     
@@ -23,8 +23,9 @@ export async function getListByPath(path: string) {
     // Find the list by path
     const rawList = adminMeta.lists.find((l: any) => l.path === path)
     
-    // A list hidden for this session (no access, or hidden in the schema) is not addressable.
-    if (!rawList || rawList.isHidden) {
+    // A list hidden for this session (no access, or hidden in the schema) is not addressable,
+    // unless the caller checks a narrower rule itself (ItemPage: a person's own profile).
+    if (!rawList || (rawList.isHidden && !options.includeHidden)) {
       return undefined
     }
 
