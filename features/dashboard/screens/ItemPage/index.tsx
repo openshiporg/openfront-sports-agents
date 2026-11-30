@@ -8,6 +8,7 @@ import { getListByPath } from '../../actions/getListByPath'
 import { getAdminMetaAction, getItemValidationAction } from '../../actions'
 import { notFound } from 'next/navigation'
 import { ItemPageClient } from './ItemPageClient'
+import { getAuthenticatedUser } from '../../actions/auth'
 
 interface ItemPageParams {
   params: Promise<{
@@ -23,8 +24,11 @@ export async function ItemPage({ params }: ItemPageParams) {
 
   const list = await getListByPath(listKey)
 
-  if (!list || list.isHidden) {
-    notFound()
+  // A hidden list is a 404, except a person's own profile (the user menu links to it).
+  if (!list) notFound()
+  if (list.isHidden) {
+    const me: any = list.key === 'User' ? await getAuthenticatedUser().catch(() => null) : null
+    if (me?.data?.authenticatedItem?.id !== itemId) notFound()
   }
 
   // Fetch item data with cache options

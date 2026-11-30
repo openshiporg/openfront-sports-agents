@@ -18,6 +18,8 @@ export const PaymentProvider = list({
     },
   },
   ui: {
+    // Only roles that configure payments open the provider records.
+    isHidden: (args: any) => !canConfigureProvider(args),
     listView: {
       initialColumns: ["name", "code", "isInstalled"],
     },

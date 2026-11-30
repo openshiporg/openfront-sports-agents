@@ -13,6 +13,7 @@ export const Role = list({
     },
   },
   ui: {
+    isHidden: args => !permissions.canManageRoles(args),
     hideCreate: args => !permissions.canManageRoles(args),
     hideDelete: args => !permissions.canManageRoles(args),
     listView: {

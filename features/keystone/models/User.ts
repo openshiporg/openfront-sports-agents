@@ -27,6 +27,8 @@ export const User = list({
     },
   },
   ui: {
+    // Only people managers open the staff list and other staff records; everyone keeps their own profile (ItemPage).
+    isHidden: args => !permissions.canManagePeople(args),
     hideCreate: args => !permissions.canManagePeople(args),
     hideDelete: args => !permissions.canManagePeople(args),
     listView: {
