@@ -136,7 +136,7 @@ export function Sidebar({ adminMeta, user, athletesCount, agencyName, onOpenOnbo
         </SidebarGroup>
 
         {/* Agency workflow slices */}
-        {platformNavGroups.map((group) => ({ ...group, items: visiblePlatformItems(group.items, listsArray as any[], user) })).filter((group) => group.items.length > 0).map((group) => (
+        {platformNavGroups.map((group) => ({ ...group, items: visiblePlatformItems(group.items.filter((item) => item.href !== '/dashboard'), listsArray as any[], user) })).filter((group) => group.items.length > 0).map((group) => (
           <SidebarGroup key={group.id}>
             <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
             <SidebarMenu>
