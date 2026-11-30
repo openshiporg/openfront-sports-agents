@@ -4,6 +4,7 @@ import {applyInvoiceReceipt} from '../lib/invoiceReceipt';
 import {signInvoiceProof,verifyInvoiceProof} from '../lib/invoiceProof';
 import {createPayment,getPaymentStatus} from '../utils/paymentProviderAdapter';
 import {DomainError} from '../lib/errors';
+import {CARD_PAYMENT_LIMIT_CENTS,cardPayable} from '../lib/cardLimit';
 
 const STRIPE_CODE='pp_stripe_stripe';
 const EMAIL=/^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/;
@@ -56,7 +57,7 @@ export const portalQueries={
    c.prisma.commissionInvoiceLine.findMany({where:{invoiceId:invoice.id},select:{description:true,grossCents:true,commissionBps:true,commissionCents:true},orderBy:{id:'asc'},take:200}),
    c.prisma.payment.findMany({where:{orderId:invoice.id,status:{in:['succeeded','partially_refunded','refunded']}},select:{id:true,amount:true,refundedAmount:true,cardBrand:true,cardLast4:true,processedAt:true},orderBy:{processedAt:'asc'},take:50}),
   ]);
-  return {...invoiceView(invoice),lines,payments};
+  return {...invoiceView(invoice),lines,payments,cardLimitCents:CARD_PAYMENT_LIMIT_CENTS,cardPayable:cardPayable(invoice.totalCents-invoice.paidCents)};
  },
 };
 
@@ -107,6 +108,7 @@ export const portalMutations={
   const key=clip(a.idempotencyKey,100);if(!key)throw new DomainError('Idempotency key required');
   const invoice=await invoiceAccess(c,a.invoiceId,a.proof);
   if(!['sent','partially_paid'].includes(invoice.status)||invoice.totalCents-invoice.paidCents<1)throw new DomainError('Invoice is not payable');
+  if(!cardPayable(invoice.totalCents-invoice.paidCents))throw new DomainError('This balance is paid by bank transfer, not by card');
   const provider=await stripeProvider(c);
   const amount=invoice.totalCents-invoice.paidCents;
   const reserved=await c.prisma.$transaction(async(tx:any)=>{

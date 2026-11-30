@@ -36,9 +36,14 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           {i.paidCents > 0 ? <li className={row}><span>Already paid</span><span>{usd(i.paidCents, i.currencyCode)}</span></li> : null}
           <li className={`${row} text-lg font-semibold`}><span>Balance due</span><span>{usd(i.balanceCents, i.currencyCode)}</span></li>
         </ul>
-        {payable
-          ? <InvoicePayment invoiceId={i.id} proof={proof} balanceLabel={usd(i.balanceCents, i.currencyCode)} />
-          : <p className="mt-6 font-semibold">Paid in full.</p>}
+        {!payable
+          ? <p className="mt-6 font-semibold">Paid in full.</p>
+          : i.cardPayable
+            ? <InvoicePayment invoiceId={i.id} proof={proof} balanceLabel={usd(i.balanceCents, i.currencyCode)} />
+            : <div className="mt-8 space-y-2">
+                <h2 className="text-xl font-semibold tracking-tight">Pay by bank transfer</h2>
+                <p className="text-zinc-700">Card payments are accepted up to {usd(i.cardLimitCents, i.currencyCode)}. Please pay this balance by bank transfer: ask your agent at {data.name || 'the agency'} for the transfer details, and quote invoice {i.number} as the reference.</p>
+              </div>}
       </div>
     </Shell>
   )
