@@ -1,3 +1,3 @@
-import Page, { metadata } from "@/features/storefront/screens/InvoicePage";
-export { metadata };
+import Page, { generateMetadata } from "@/features/storefront/screens/InvoicePage";
+export { generateMetadata };
 export default Page;

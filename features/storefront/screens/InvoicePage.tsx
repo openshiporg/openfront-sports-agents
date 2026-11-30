@@ -8,7 +8,10 @@ export const usd = (c: number, cur = 'USD') => new Intl.NumberFormat('en-US', { 
 export const day = (d?: string | null) => (d ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '')
 const row = 'flex justify-between gap-4 py-3'
 
-export const metadata = { title: 'Invoice' }
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ proof?: string }> }) {
+  const data = await getInvoice((await params).id, (await searchParams).proof ?? '')
+  return { title: data ? `Invoice ${data.invoice.number}` : 'Page not found' }
+}
 
 export default async function InvoicePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ proof?: string }> }) {
   const { id } = await params

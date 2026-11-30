@@ -20,8 +20,11 @@ export const PaymentProvider = list({
   ui: {
     // Only roles that configure payments open the provider records.
     isHidden: (args: any) => !canConfigureProvider(args),
+    // Removing the card processor is a setup step, not a day-to-day action.
+    hideDelete: true,
+    labelField: "name",
     listView: {
-      initialColumns: ["name", "code", "isInstalled"],
+      initialColumns: ["name", "isInstalled"],
     },
   },
   fields: {
