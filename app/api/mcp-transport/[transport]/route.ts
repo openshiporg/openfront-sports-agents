@@ -13,6 +13,7 @@ import {
   isInputObjectType,
 } from 'graphql';
 import { getBaseUrl, getServerGraphQLTarget } from '@/features/dashboard/lib/getBaseUrl';
+import { keystoneContext } from '@/features/keystone/context';
 
 // Get simple type name for display
 function getSimpleTypeName(type: any): string {
@@ -82,7 +83,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
     const cookie = request.headers.get('cookie') || ''
   
     // Get the GraphQL schema
-    const schema = await getGraphQLSchema(graphqlEndpoint, cookie, gqlFetch);
+    // Keystone's in-process schema: public introspection is off in production. Operations still run
+    // through the session-aware GraphQL endpoint below with the caller's cookie.
+    const schema = keystoneContext.graphql.schema;
     
     // Parse the JSON-RPC request
     const body = await request.json();
