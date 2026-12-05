@@ -58,10 +58,10 @@ export function InvoicePayment({ invoiceId, proof, balanceLabel }: { invoiceId: 
 
   return (
     <div className="mt-8 space-y-4">
-      <h2 className="text-xl font-semibold tracking-tight">Pay by card</h2>
-      {!ready && !error ? <p className="text-sm text-zinc-600">Loading the card form…</p> : null}
-      <div id="payment-element" />
-      {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
+      <h2 className="display text-xl font-bold uppercase tracking-tight text-white">Pay by card</h2>
+      {!ready && !error ? <p className="text-sm text-zinc-400">Loading the card form…</p> : null}
+      <div id="payment-element" className="rounded-xl bg-white p-4" />
+      {error ? <p role="alert" className="text-sm text-red-400">{error}</p> : null}
       <Button onClick={pay} disabled={!ready || busy}>{busy ? 'Paying…' : `Pay ${balanceLabel}`}</Button>
     </div>
   )

@@ -6,11 +6,11 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { sendInquiry } from '../lib/data'
 
-const label = 'mb-1.5 block text-sm font-medium'
+const label = 'mb-1.5 block text-sm font-medium text-zinc-200'
 
 export function InquiryForm({ athleteId, athleteName, formKey }: { athleteId: string; athleteName: string; formKey: string }) {
   const [state, action, pending] = useActionState(sendInquiry, { ok: false, error: null as string | null, values: null as Record<string, string> | null })
-  if (state.ok) return <p role="status" className="max-w-md border-l-2 border-zinc-950 pl-4"><span className="font-semibold">Inquiry sent.</span> {athleteName}&apos;s agent has it and will reply to the email you gave.</p>
+  if (state.ok) return <p role="status" className="max-w-md border-l-2 border-[#c9a45c] pl-4 text-zinc-200"><span className="font-semibold text-white">Inquiry sent.</span> {athleteName}&apos;s agent has it and will reply to the email you gave.</p>
   const v = state.values || {}
   return (
     <form action={action} className="max-w-md space-y-4">
@@ -20,7 +20,7 @@ export function InquiryForm({ athleteId, athleteName, formKey }: { athleteId: st
       <div><label htmlFor="iq-email" className={label}>Work email</label><Input id="iq-email" name="email" defaultValue={v.email} type="email" autoComplete="email" required /></div>
       <div><label htmlFor="iq-org" className={label}>Brand or company <span className="font-normal text-zinc-500">(optional)</span></label><Input id="iq-org" name="organization" defaultValue={v.organization} autoComplete="organization" maxLength={160} /></div>
       <div><label htmlFor="iq-msg" className={label}>What you have in mind</label><Textarea id="iq-msg" className="md:text-base" name="message" defaultValue={v.message} rows={5} required maxLength={2000} /></div>
-      {state.error ? <p role="alert" className="text-sm text-red-700">{state.error}</p> : null}
+      {state.error ? <p role="alert" className="text-sm text-red-400">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>{pending ? 'Sending…' : 'Send inquiry'}</Button>
     </form>
   )
