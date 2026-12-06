@@ -67,11 +67,13 @@ async function stripeProvider(c:any){
  if(!provider)throw new Error('Card payments are not configured');return provider;
 }
 
+const SETTLED=['succeeded','refunded','partially_refunded'];
 export async function finalizeInvoicePayment(c:any,paymentId:string){
  const prisma=c.prisma;
  const payment=await prisma.payment.findUnique({where:{id:paymentId},include:{paymentProvider:true}});
  if(!payment||!payment.orderId)throw new DomainError('Payment not found');
- if(payment.status==='succeeded')return payment;
+ // A replayed provider event must never re-apply a payment that is already applied or refunded.
+ if(SETTLED.includes(payment.status))return payment;
  const provider=await prisma.paymentProvider.findUnique({where:{id:payment.paymentProviderId}});
  const observed=await getPaymentStatus({provider,paymentId:payment.providerPaymentId});
  if(observed.status!=='succeeded')return {...payment,status:observed.status==='requires_payment_method'?'pending':payment.status};
@@ -81,7 +83,7 @@ export async function finalizeInvoicePayment(c:any,paymentId:string){
   const invoice=await tx.commissionInvoice.findUnique({where:{id:payment.orderId}});
   await lockTransactionKey(tx,'athlete:'+invoice.athleteId);
   const current=await tx.payment.findUnique({where:{id:payment.id}});
-  if(current.status==='succeeded')return current;
+  if(SETTLED.includes(current.status))return current;
   try{await applyInvoiceReceipt(tx,c,invoice.id,payment.amount,(charge?.payment_method_details?.card?.last4?'Card payment ending '+charge.payment_method_details.card.last4:'Card payment'),'receipt:payment:'+payment.id,'payment:'+payment.id);}
   catch(e:any){await tx.payment.update({where:{id:payment.id},data:{status:'unknown',errorMessage:'Captured by the provider but not applied: '+e.message}});return {...current,status:'unknown'};}
   return tx.payment.update({where:{id:payment.id},data:{status:'succeeded',processedAt:new Date(),cardBrand:charge?.payment_method_details?.card?.brand||'',cardLast4:charge?.payment_method_details?.card?.last4||''}});
