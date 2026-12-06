@@ -48,14 +48,20 @@ export type Athlete = { id: string; fullName: string; sport?: string; league?: s
 
 export const athleteLine = (a: Athlete) => [a.position, a.team?.name, a.league].filter(Boolean).join(' · ')
 
+// Photos staff uploaded are served sized for the page by /athletes/[id]/photo.
+const WIDTHS = [240, 480, 800, 1200]
+export const athletePhoto = (a: Athlete) => a.photo?.url
+  ? { src: `/athletes/${a.id}/photo?w=800`, srcSet: WIDTHS.map((w) => `/athletes/${a.id}/photo?w=${w} ${w}w`).join(', ') }
+  : { src: a.image || undefined, srcSet: undefined }
+
 /* eslint-disable @next/next/no-img-element */
 // The athlete's photo as staff uploaded it. With no photo there is a plain panel, never a decorative fill.
 export function AthletePhoto({ athlete: a, sizes, priority, className = '' }: { athlete: Athlete; sizes: string; priority?: boolean; className?: string }) {
-  const src = a.photo?.url || a.image
+  const { src, srcSet } = athletePhoto(a)
   return (
     <div className={`aspect-[4/5] overflow-hidden rounded-2xl bg-white/[0.04] ${className}`}>
       {src
-        ? <img src={src} alt={a.fullName} sizes={sizes} loading={priority ? 'eager' : 'lazy'} className="size-full object-cover" />
+        ? <img src={src} srcSet={srcSet} alt={a.fullName} sizes={sizes} loading={priority ? 'eager' : 'lazy'} decoding="async" className="size-full object-cover" />
         : <div className="flex size-full items-center justify-center text-sm text-zinc-500">No photo yet</div>}
     </div>
   )

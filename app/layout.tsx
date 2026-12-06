@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Sports agency",
+  description: "Athlete representation.",
 };
 
 export default function RootLayout({

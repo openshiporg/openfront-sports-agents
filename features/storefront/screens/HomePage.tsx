@@ -2,11 +2,16 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ArrowRight, BadgeCheck, Handshake, Receipt } from 'lucide-react'
 import { getRoster } from '../lib/data'
-import { Shell, AthletePhoto, athleteLine, page, type Athlete } from './Shell'
+import { Shell, athletePhoto, page, type Athlete } from './Shell'
+import { Roster } from '../components/Roster'
 import { StoreLogoMark } from '../components/StoreLogoMark'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getRoster()).name || 'Athletes' }
+  const { athletes, name } = (await getRoster()) as { athletes: Athlete[]; name: string | null }
+  const sports = [...new Set(athletes.map((a) => a.sport).filter(Boolean) as string[])]
+  const title = name || 'Athletes'
+  const description = athletes.length && sports.length ? `${name || 'Sports agency'} represents ${athletes.length} ${athletes.length === 1 ? 'athlete' : 'athletes'} in ${list(sports.map((s) => s.toLowerCase()))}.` : 'Athlete representation.'
+  return { title, description, openGraph: { title, description, type: 'website' } }
 }
 
 const list = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
@@ -63,7 +68,7 @@ export default async function HomePage() {
                 const place = hero.length === 1 ? 'z-20 w-[62%]' : n === 0 ? 'z-20 w-[48%]' : n === 1 ? 'z-10 -mr-[9%] w-[38%] self-end mb-8 opacity-90' : 'z-10 -ml-[9%] w-[38%] self-end mb-8 opacity-90'
                 return (
                   <div key={a.id} className={`${place} ${n === 1 ? 'order-first' : n === 2 ? 'order-last' : ''} relative h-full overflow-hidden rounded-t-[2rem]`}>
-                    <img src={photoOf(a)} alt="" loading="eager" className="size-full object-cover object-top" />
+                    <img {...athletePhoto(a)} sizes="(min-width:1024px) 320px, 48vw" alt="" loading="eager" fetchPriority={n === 0 ? 'high' : 'auto'} decoding="async" className="size-full object-cover object-top" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0b0c0f] via-[#0b0c0f]/10 to-transparent" />
                   </div>
                 )
@@ -105,22 +110,7 @@ export default async function HomePage() {
       <section id="athletes" aria-labelledby="roster-title" className={`${page} scroll-mt-20 py-14 md:py-20`}>
         <p className="eyebrow">Our athletes</p>
         <h2 id="roster-title" className="display mt-4 text-3xl font-extrabold uppercase leading-none tracking-tight text-white md:text-5xl">The roster</h2>
-        {athletes.length ? (
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-            {athletes.map((a, n) => (
-              <li key={a.id}>
-                <Link href={`/athletes/${a.id}`} className="group block">
-                  <div className="relative">
-                    <AthletePhoto athlete={a} sizes="(min-width:1024px) 240px, (min-width:640px) 33vw, 50vw" priority={n < 5} className="ring-1 ring-white/10 transition duration-300 group-hover:ring-[#c9a45c]/70 [&_img]:transition-transform [&_img]:duration-500 group-hover:[&_img]:scale-[1.04]" />
-                    {a.sport ? <span className="absolute left-3 top-3 rounded-full bg-[#0b0c0f]/75 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e2c27f] backdrop-blur">{a.sport}</span> : null}
-                  </div>
-                  <p className="mt-4 font-semibold text-white transition-colors group-hover:text-[#e2c27f]">{a.fullName}</p>
-                  <p className="mt-0.5 text-sm text-zinc-400">{athleteLine(a)}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="mt-8 text-zinc-400">No athletes are listed yet.</p>}
+        {athletes.length ? <Roster athletes={athletes} /> : <p className="mt-8 text-zinc-400">No athletes are listed yet.</p>}
       </section>
     </Shell>
   )

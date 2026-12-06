@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getAthlete } from '../lib/data'
+import { getBaseUrl } from '@/features/dashboard/lib/getBaseUrl'
 import { Shell, AthletePhoto, athleteLine, page, type Athlete } from './Shell'
 import { StoreLogoMark } from '../components/StoreLogoMark'
 import { InquiryForm } from './InquiryForm'
@@ -10,7 +11,13 @@ type Props = { params: Promise<{ id: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await getAthlete((await params).id)
-  return { title: data?.athlete ? [data.athlete.fullName, data.name].filter(Boolean).join(' · ') : 'Page not found' }
+  const a = data?.athlete as Athlete | undefined
+  if (!a) return { title: 'Page not found' }
+  const title = [a.fullName, data?.name].filter(Boolean).join(' · ')
+  const description = [a.sport, athleteLine(a)].filter(Boolean).join(' · ') || undefined
+  const base = await getBaseUrl()
+  const images = a.photo?.url && base ? [`${base}/athletes/${a.id}/photo?w=1200&f=jpg`] : undefined
+  return { title, description, openGraph: { title, description, type: 'profile', images }, twitter: { card: images ? 'summary_large_image' : 'summary' } }
 }
 
 const networks: Record<string, [string, string]> = { instagram: ['Instagram', 'https://instagram.com/'], tiktok: ['TikTok', 'https://tiktok.com/@'], x: ['X', 'https://x.com/'], twitter: ['X', 'https://x.com/'], youtube: ['YouTube', 'https://youtube.com/@'] }
