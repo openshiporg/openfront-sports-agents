@@ -8,6 +8,19 @@ Openfront Sports Agents is a self-hostable back office for sports and NIL agenci
 
 **Documentation:** [docs.openship.org/docs/openfront/sports-agents](https://docs.openship.org/docs/openfront/sports-agents)
 
+## Demo
+
+| | |
+|---|---|
+| **Storefront** | [sports-agents.openship.org](https://sports-agents.openship.org) |
+| **Dashboard** | [sports-agents.openship.org/dashboard](https://sports-agents.openship.org/dashboard) |
+| **User** | `meridian@openship.org` |
+| **Password** | `TLLJoJXZ5ic5a46LC99TkV` |
+
+[Learn more →](https://openship.org/products/openfront-sports-agents)
+
+[Documentation →](https://docs.openship.org/docs/openfront/sports-agents/)
+
 ## Live app
 
 | | |
