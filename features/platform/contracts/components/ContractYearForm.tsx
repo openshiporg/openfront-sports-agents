@@ -28,7 +28,7 @@ export function ContractYearForm({ contractId, year, label }: { contractId: stri
     <label className="text-sm">Guaranteed<Input inputMode="decimal" value={f.guaranteed} onChange={set('guaranteed')} /></label>
     <label className="text-sm">Pay schedule<select className="mt-1 block w-full rounded-md border bg-background px-3 py-2 text-sm" value={f.paySchedule} onChange={set('paySchedule')}>{SCHEDULES.map(s => <option key={s} value={s}>{s.replaceAll('_', ' ')}</option>)}</select></label>
     <label className="text-sm">Pay periods<Input inputMode="numeric" value={f.payPeriods} onChange={set('payPeriods')} /></label>
-    <div className="text-sm">First payment<Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="block">{first ? format(first, 'MMM d, yyyy') : 'Default schedule'}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={first} onSelect={setFirst} /></PopoverContent></Popover></div>
+    <div className="text-sm">First payment<Popover><PopoverTrigger asChild><Button type="button" variant="outline" className="block">{first ? format(first, 'MMM d, yyyy') : 'Nov 1 of the season'}</Button></PopoverTrigger><PopoverContent className="w-auto p-0"><Calendar mode="single" selected={first} onSelect={setFirst} /></PopoverContent></Popover></div>
     <div className="flex gap-2"><Button type="submit" size="sm" disabled={pending}>{pending ? 'Working' : 'Save year'}</Button><Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button></div>
     {(local || error) && <p role="alert" className="text-sm text-destructive">{local || error}</p>}
   </form>

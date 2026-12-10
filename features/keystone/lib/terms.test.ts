@@ -12,3 +12,12 @@ test('semi-monthly snaps to 1st and 15th and crosses years', () => { assert.deep
 test('lump sum is one date', () => assert.equal(paymentDates('lump_sum', new Date('2027-03-01T00:00:00Z'), 1).length, 1))
 test('deal terms need an ordered term', () => { assert.throws(() => validateDealTerms({ termStart: '2027-02-01', termEnd: '2027-01-01', totalValueCents: 1 })); assert.equal(validateDealTerms({ termStart: '2027-01-01', termEnd: '2027-02-01', totalValueCents: 5, paymentTermsDays: ' 30 ' }).paymentTermsDays, 30); assert.equal(validateDealTerms({ termStart: '2027-01-01', termEnd: '2027-02-01', totalValueCents: 5, paymentTermsDays: '' }).paymentTermsDays, null); assert.throws(() => validateDealTerms({ termStart: '2027-01-01', termEnd: '2027-02-01', totalValueCents: 5, paymentTermsDays: 200 }), /0 \(due on receipt\) to 120/) })
 test('deliverables must sit inside the term', () => { const s = new Date('2027-01-01'), e = new Date('2027-12-31'); assert.equal(validateDeliverable({ kind: 'appearance', dueAt: '2027-06-01' }, s, e).kind, 'appearance'); assert.throws(() => validateDeliverable({ kind: 'appearance', dueAt: '2028-01-01' }, s, e)); assert.throws(() => validateDeliverable({ kind: 'x', dueAt: '2027-06-01' }, s, e)) })
+
+test('contract year due dates follow the pay schedule when no first payment date is set', async () => {
+  const { contractYearDueDates } = await import('./terms')
+  const d = (xs: Date[]) => xs.map((x) => x.toISOString().slice(0, 10))
+  assert.deepEqual(d(contractYearDueDates({ season: '2027', paySchedule: 'semi_monthly' }, 4)), ['2027-11-01', '2027-11-15', '2027-12-01', '2027-12-15'])
+  assert.deepEqual(d(contractYearDueDates({ season: '2027', paySchedule: 'game_checks' }, 3)), ['2027-11-01', '2027-11-08', '2027-11-15'])
+  assert.deepEqual(d(contractYearDueDates({ season: '2027', paySchedule: 'lump_sum' }, 1)), ['2027-11-01'])
+  assert.deepEqual(d(contractYearDueDates({ season: '2027', paySchedule: 'semi_monthly', firstPaymentAt: new Date('2027-09-15T00:00:00Z') }, 3)), ['2027-09-15', '2027-10-01', '2027-10-15'])
+})

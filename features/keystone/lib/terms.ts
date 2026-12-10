@@ -37,6 +37,13 @@ export function paymentDates(schedule:string,first:Date,periods:number):Date[]{
     const k=(first.getUTCDate()>=15?1:0)+i;return new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+Math.floor(k/2),k%2===0?1:15));
   });
 }
+/** Due dates for a contract year's instalments. With no first payment date set, the year starts on November 1 of its season and follows the chosen pay schedule. */
+export function contractYearDueDates(year:{season:string;paySchedule:string;firstPaymentAt?:Date|null},count:number):Date[]{
+  const first=year.firstPaymentAt||new Date(Date.UTC(Number(year.season),10,1));
+  const dates=PAY_SCHEDULES.includes(year.paySchedule)&&Number.isFinite(first.getTime())?paymentDates(year.paySchedule,first,count):[];
+  // A lump sum has one date; anything beyond what the schedule gives falls back to weekly from the first date.
+  return Array.from({length:count},(_,i)=>dates[i]||new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),first.getUTCDate()+7*i)));
+}
 export function validateDealTerms(t:any){
   const termStart=parseDate(t.termStart,'Term start'),termEnd=parseDate(t.termEnd,'Term end');
   if(termEnd<=termStart)throw new DomainError('Term end must follow term start');
