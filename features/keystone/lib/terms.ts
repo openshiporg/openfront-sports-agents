@@ -44,6 +44,11 @@ export function contractYearDueDates(year:{season:string;paySchedule:string;firs
   // A lump sum has one date; anything beyond what the schedule gives falls back to weekly from the first date.
   return Array.from({length:count},(_,i)=>dates[i]||new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),first.getUTCDate()+7*i)));
 }
+/** An incentive written into a contract draft: what triggers it, what it pays, and whether it is likely to be earned. */
+export function validateIncentive(i:any){
+  const description=String(i.description||'').trim();if(!description||description.length>300)throw new DomainError('Describe the incentive in 1 to 300 characters');
+  return {description,amountCents:int(i.amountCents,'Incentive amount',1),likelyToBeEarned:Boolean(i.likelyToBeEarned)};
+}
 export function validateDealTerms(t:any){
   const termStart=parseDate(t.termStart,'Term start'),termEnd=parseDate(t.termEnd,'Term end');
   if(termEnd<=termStart)throw new DomainError('Term end must follow term start');

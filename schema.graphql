@@ -5284,6 +5284,8 @@ type Mutation {
   editContractTerms(contractId: ID!, contractType: String!, startSeason: String!, endSeason: String!, totalValueCents: Int!, guaranteedCents: Int!, signingBonusCents: Int!, paymentTermsDays: Int, idempotencyKey: String!): AgencyJSON!
   saveContractYear(contractId: ID!, yearId: ID, season: String!, baseSalaryCents: Int!, rosterBonusCents: Int!, workoutBonusCents: Int!, guaranteedCents: Int!, paySchedule: String!, payPeriods: Int!, firstPaymentAt: String, idempotencyKey: String!): AgencyJSON!
   removeContractYear(yearId: ID!, idempotencyKey: String!): AgencyJSON!
+  saveIncentive(contractId: ID!, incentiveId: ID, description: String!, amountCents: Int!, likelyToBeEarned: Boolean!, idempotencyKey: String!): AgencyJSON!
+  removeIncentive(incentiveId: ID!, idempotencyKey: String!): AgencyJSON!
   editDealTerms(dealId: ID!, termStart: String!, termEnd: String!, totalValueCents: Int!, paymentTermsDays: Int, currencyCode: String, exclusivityCategory: String, territory: String, idempotencyKey: String!): AgencyJSON!
   saveDeliverable(dealId: ID!, deliverableId: ID, kind: String!, dueAt: String!, notes: String, idempotencyKey: String!): AgencyJSON!
   removeDeliverable(deliverableId: ID!, idempotencyKey: String!): AgencyJSON!

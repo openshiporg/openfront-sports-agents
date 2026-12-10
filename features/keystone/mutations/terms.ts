@@ -1,7 +1,7 @@
 import {command,audit,transition} from '../lib/agencyCommand';
 import {commission} from '../lib/commission';
 import {parseTermsDays} from '../lib/paymentTerms';
-import {validateContractTerms,validateContractYear,validateDealTerms,validateDeliverable,parseDate} from '../lib/terms';
+import {validateContractTerms,validateContractYear,validateIncentive,validateDealTerms,validateDeliverable,parseDate} from '../lib/terms';
 import {DomainError} from '../lib/errors';
 
 const DRAFT_CONTRACT=['negotiating'];
@@ -27,6 +27,18 @@ export const termsMutations={
    if(a.yearId){before=await tx.contractYear.findFirst({where:{id:a.yearId,contractId:row.id}});if(!before)throw new DomainError('Contract year not found');saved=await tx.contractYear.update({where:{id:a.yearId},data:{...y,currencyCode:contract.currencyCode}});}
    else saved=await tx.contractYear.create({data:{...y,contractId:row.id,currencyCode:contract.currencyCode}});
    await audit(tx,c,'contract.year_saved','ContractYear',saved.id,before,saved,a.idempotencyKey);return saved;});},
+ // Incentives are written into the draft with the contract years; after signing they are only recorded earned or not earned.
+ async saveIncentive(_:unknown,a:any,c:any){const row=await get(c,'playingContract',a.contractId);
+  return command(c,'canManageContracts',row.athleteId,'saveIncentive',a,async tx=>{
+   const contract=await tx.playingContract.findUnique({where:{id:row.id}});if(!DRAFT_CONTRACT.includes(contract.status))throw new DomainError('Signed contracts change only by amendment');
+   const i=validateIncentive(a);let before=null,saved;
+   if(a.incentiveId){before=await tx.incentive.findFirst({where:{id:a.incentiveId,contractId:row.id}});if(!before)throw new DomainError('Incentive not found');saved=await tx.incentive.update({where:{id:a.incentiveId},data:i});}
+   else saved=await tx.incentive.create({data:{...i,contractId:row.id,currencyCode:contract.currencyCode,status:'pending'}});
+   await audit(tx,c,'contract.incentive_saved','Incentive',saved.id,before,saved,a.idempotencyKey);return saved;});},
+ async removeIncentive(_:unknown,a:any,c:any){const incentive=await get(c,'incentive',a.incentiveId,{contract:true});
+  return command(c,'canManageContracts',incentive.contract.athleteId,'removeIncentive',a,async tx=>{
+   const contract=await tx.playingContract.findUnique({where:{id:incentive.contractId}});if(!DRAFT_CONTRACT.includes(contract.status))throw new DomainError('Signed contracts change only by amendment');
+   await tx.incentive.delete({where:{id:incentive.id}});await audit(tx,c,'contract.incentive_removed','Incentive',incentive.id,incentive,null,a.idempotencyKey);return {id:incentive.id};});},
  async removeContractYear(_:unknown,a:any,c:any){const year=await get(c,'contractYear',a.yearId,{contract:true});
   return command(c,'canManageContracts',year.contract.athleteId,'removeContractYear',a,async tx=>{
    const contract=await tx.playingContract.findUnique({where:{id:year.contractId}});if(!DRAFT_CONTRACT.includes(contract.status))throw new DomainError('Signed contracts change only by amendment');
@@ -143,6 +155,8 @@ export const termsTypeDefs=`
   editContractTerms(contractId:ID!,contractType:String!,startSeason:String!,endSeason:String!,totalValueCents:Int!,guaranteedCents:Int!,signingBonusCents:Int!,paymentTermsDays:Int,idempotencyKey:String!):AgencyJSON!
   saveContractYear(contractId:ID!,yearId:ID,season:String!,baseSalaryCents:Int!,rosterBonusCents:Int!,workoutBonusCents:Int!,guaranteedCents:Int!,paySchedule:String!,payPeriods:Int!,firstPaymentAt:String,idempotencyKey:String!):AgencyJSON!
   removeContractYear(yearId:ID!,idempotencyKey:String!):AgencyJSON!
+  saveIncentive(contractId:ID!,incentiveId:ID,description:String!,amountCents:Int!,likelyToBeEarned:Boolean!,idempotencyKey:String!):AgencyJSON!
+  removeIncentive(incentiveId:ID!,idempotencyKey:String!):AgencyJSON!
   editDealTerms(dealId:ID!,termStart:String!,termEnd:String!,totalValueCents:Int!,paymentTermsDays:Int,currencyCode:String,exclusivityCategory:String,territory:String,idempotencyKey:String!):AgencyJSON!
   saveDeliverable(dealId:ID!,deliverableId:ID,kind:String!,dueAt:String!,notes:String,idempotencyKey:String!):AgencyJSON!
   removeDeliverable(deliverableId:ID!,idempotencyKey:String!):AgencyJSON!

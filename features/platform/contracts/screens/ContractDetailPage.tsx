@@ -2,6 +2,7 @@ import { ContractTermsForm } from '../components/ContractTermsForm'
 import { ContractYearForm } from '../components/ContractYearForm'
 import { AmendTerms } from '../../components/AmendTerms'
 import { IncentiveEarned } from '../components/IncentiveEarned'
+import { IncentiveForm } from '../components/IncentiveForm'
 import { CloseRecord, DropDraft, IncentiveNotEarned } from '../../components/CloseRecord'
 import { notFound } from 'next/navigation'
 import { PlatformPage, Section, Row, Cell, Empty, ErrorState } from '../../components/Section'
@@ -62,8 +63,9 @@ export default async function ContractDetailPage({ params }: { params: Promise<{
       </Section>
       <Section title="Incentives">
         {c.incentive_contract.length ? c.incentive_contract.map((i: any) => (
-          <Row key={i.id}><Cell><StatusLabel value={i.status} className="mr-2" />{i.description}</Cell><Cell muted>{i.likelyToBeEarned ? 'Likely' : 'Unlikely'}</Cell><Cell className="tabular-nums">{money(i.amountCents, c.currencyCode)}</Cell>{i.evidence && <Cell muted>{i.evidence}</Cell>}{i.status === 'pending' && ['signed', 'active'].includes(c.status) && <><IncentiveEarned incentiveId={i.id} /><IncentiveNotEarned incentiveId={i.id} /></>}</Row>
+          <Row key={i.id}><Cell><StatusLabel value={i.status} className="mr-2" />{i.description}</Cell><Cell muted>{i.likelyToBeEarned ? 'Likely' : 'Unlikely'}</Cell><Cell className="tabular-nums">{money(i.amountCents, c.currencyCode)}</Cell>{i.evidence && <Cell muted>{i.evidence}</Cell>}{i.status === 'pending' && ['signed', 'active'].includes(c.status) && <><IncentiveEarned incentiveId={i.id} /><IncentiveNotEarned incentiveId={i.id} /></>}{c.status === 'negotiating' && <><IncentiveForm contractId={c.id} incentive={i} label="Edit" /><CommandButton operation="removeIncentive" args={{ incentiveId: i.id }} label="Remove" /></>}</Row>
         )) : <Empty>No incentives</Empty>}
+        {c.status === 'negotiating' && <Row><IncentiveForm contractId={c.id} label="Add incentive" /></Row>}
       </Section>
     </PlatformPage>
   )

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateContractTerms, validateContractYear, paymentDates, validateDealTerms, validateDeliverable } from './terms'
+import { validateContractTerms, validateContractYear, validateIncentive, paymentDates, validateDealTerms, validateDeliverable } from './terms'
 const ct = { contractType: 'veteran', startSeason: '2026', endSeason: '2028', totalValueCents: 1000, guaranteedCents: 500, signingBonusCents: 100 }
 test('accepts valid contract terms', () => assert.equal(validateContractTerms(ct).endSeason, '2028'))
 for (const [n, p] of [['type', { contractType: 'x' }], ['season order', { endSeason: '2025' }], ['season format', { startSeason: '26' }], ['too long', { endSeason: '2045' }], ['guaranteed over total', { guaranteedCents: 1001 }], ['bonus over total', { signingBonusCents: 1001 }], ['fraction', { totalValueCents: 10.5 }], ['negative', { totalValueCents: -1 }]] as any[]) test('rejects contract ' + n, () => assert.throws(() => validateContractTerms({ ...ct, ...p })))
@@ -20,4 +20,10 @@ test('contract year due dates follow the pay schedule when no first payment date
   assert.deepEqual(d(contractYearDueDates({ season: '2027', paySchedule: 'game_checks' }, 3)), ['2027-11-01', '2027-11-08', '2027-11-15'])
   assert.deepEqual(d(contractYearDueDates({ season: '2027', paySchedule: 'lump_sum' }, 1)), ['2027-11-01'])
   assert.deepEqual(d(contractYearDueDates({ season: '2027', paySchedule: 'semi_monthly', firstPaymentAt: new Date('2027-09-15T00:00:00Z') }, 3)), ['2027-09-15', '2027-10-01', '2027-10-15'])
+})
+
+test('an incentive needs a description and a positive amount', () => {
+  assert.deepEqual(validateIncentive({ description: ' All-Star selection ', amountCents: 5000000, likelyToBeEarned: 1 }), { description: 'All-Star selection', amountCents: 5000000, likelyToBeEarned: true })
+  assert.throws(() => validateIncentive({ description: '', amountCents: 100 }), /Describe/)
+  assert.throws(() => validateIncentive({ description: 'x', amountCents: 0 }), /Incentive amount/)
 })
