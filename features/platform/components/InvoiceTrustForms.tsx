@@ -43,3 +43,16 @@ export function PostTrustEntry({ accountId, currency, invoices }: { accountId: s
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </form>
 }
+
+/** Reverses a trust entry posted by mistake. The original stays on the ledger; an equal and opposite entry is added. */
+export function ReverseTrustEntry({ accountId, entryId }: { accountId: string; entryId: string }) {
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const { run, pending, error } = useCommand('postTrustEntry', () => setOpen(false))
+  if (!open) return <Button variant="outline" size="sm" onClick={() => setOpen(true)}>Reverse</Button>
+  return <form className="flex w-full flex-col gap-2" onSubmit={e => { e.preventDefault(); run({ accountId, entryType: 'reversal', amountCents: 1, reference: reason.trim(), reversesId: entryId, invoiceId: null }) }}>
+    <label className="text-sm">Why it is being reversed<Input required maxLength={200} value={reason} onChange={e => setReason(e.target.value)} placeholder="Entered as a deposit by mistake" /></label>
+    <div className="flex gap-2"><Button type="submit" size="sm" disabled={pending || reason.trim().length < 3}>{pending ? 'Working' : 'Reverse entry'}</Button><Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button></div>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+  </form>
+}
