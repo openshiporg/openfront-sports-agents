@@ -1,3 +1,4 @@
+import { permissions } from '../access';
 import { text, integer, bigInt, checkbox, timestamp, calendarDay, json, image } from "@keystone-6/core/fields";
 import {domainList, currencyCode, cents, bps, state, rel} from "./domainFields";
 export const Athlete = domainList({
@@ -42,4 +43,7 @@ export const Athlete = domainList({
     document_athlete: rel("Document.athlete", true),
     task_athlete: rel("Task.athlete", true),
     amendment_athlete: rel("Amendment.athlete", true),
-}, "canManageAthletes", 'self', false);
+}, "canManageAthletes", 'self', false, ['canManageCommissions','canManageTrust']);
+// Finance reads athletes so payments, invoices and trust entries carry the client's name. The client pages and the
+// generic athlete list stay with the people who manage athletes.
+Athlete.ui = {...(Athlete.ui ?? {}), isHidden: (args:any) => !permissions.canManageAthletes(args)};
