@@ -14,6 +14,9 @@ export default async function ApprovalsPage() {
   const me = data.authenticatedItem
   const canDecide = Boolean(me?.role?.canApproveActions)
   const rows = data.managerApprovals as any[]
+  // An approval is good for a limited time. Once that passes it can no longer be used, so it is shown as expired, without its action button.
+  const nowMs = Date.now()
+  for (const r of rows) if (['requested', 'approved'].includes(r.status) && r.expiresAt && new Date(r.expiresAt).getTime() <= nowMs) r.status = 'expired'
   const group = (statuses: string[]) => rows.filter((r) => statuses.includes(r.status))
   const render = (a: any) => (
     <Row key={a.id}>
@@ -30,7 +33,7 @@ export default async function ApprovalsPage() {
     <PlatformPage title="Approvals">
       <Section title="Waiting" hint={String(group(['requested']).length)}>{group(['requested']).length ? group(['requested']).map(render) : <Empty>Nothing waiting</Empty>}</Section>
       <Section title="Approved, not yet used">{group(['approved']).length ? group(['approved']).map(render) : <Empty>None</Empty>}</Section>
-      <Section title="Decided and used">{group(['rejected', 'consumed']).length ? group(['rejected', 'consumed']).map(render) : <Empty>None</Empty>}</Section>
+      <Section title="Decided, used or expired">{group(['rejected', 'consumed', 'expired']).length ? group(['rejected', 'consumed', 'expired']).map(render) : <Empty>None</Empty>}</Section>
     </PlatformPage>
   )
 }

@@ -48,7 +48,7 @@ export default async function DashboardPage() {
           {data.missing.deals.slice(0, 6).map((d: any) => (
             <Row key={d.id} href={link(`/dashboard/platform/endorsements/${d.id}`)}>
               <Cell>{d.athleteName} <span className="text-muted-foreground">for {d.brandName}</span></Cell>
-              <Cell muted>Commission {money(d.commissionCents, d.currencyCode)} not expected</Cell>
+              <Cell muted>Commission {money(d.commissionCents, d.currencyCode)} not expected{d.ownerName ? ` · ${d.ownerName} sets it on the deal` : ''}</Cell>
             </Row>
           ))}
           {data.missing.deals.length > 6 && <div className="px-3 py-2 text-xs text-muted-foreground">and {data.missing.deals.length - 6} more</div>}

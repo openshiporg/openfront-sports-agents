@@ -26,7 +26,8 @@ export const dealScheduleMutations={
  async scheduleDealPayments(_:unknown,a:any,c:any){
   if(!c.session?.itemId)throw new DomainError('Not authorized');
   const deal=await c.prisma.endorsementDeal.findUnique({where:{id:String(a.dealId||'')},select:{id:true,athleteId:true}});if(!deal?.athleteId)throw new DomainError('Record not found');
-  return command(c,'canManageCommissions',deal.athleteId,'scheduleDealPayments',a,async tx=>{
+  // When the brand pays is a term of the deal, so whoever runs the deal may set it; finance may too.
+  return command(c,['canManageEndorsements','canManageCommissions'],deal.athleteId,'scheduleDealPayments',a,async tx=>{
    await lockTransactionKey(tx,'deal-schedule:'+deal.id);
    const d=await tx.endorsementDeal.findUnique({where:{id:deal.id}});
    if(!d||!['signed','active'].includes(d.status))throw new DomainError('Schedule payments once the deal is signed');

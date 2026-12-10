@@ -2,7 +2,7 @@ import { ContractTermsForm } from '../components/ContractTermsForm'
 import { ContractYearForm } from '../components/ContractYearForm'
 import { AmendTerms } from '../../components/AmendTerms'
 import { IncentiveEarned } from '../components/IncentiveEarned'
-import { CloseRecord, IncentiveNotEarned } from '../../components/CloseRecord'
+import { CloseRecord, DropDraft, IncentiveNotEarned } from '../../components/CloseRecord'
 import { notFound } from 'next/navigation'
 import { PlatformPage, Section, Row, Cell, Empty, ErrorState } from '../../components/Section'
 import { StatusLabel } from '../../components/StatusLabel'
@@ -12,12 +12,13 @@ import { platformQuery, money, moneyExact, day } from '../../lib/query'
 
 export default async function ContractDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  let c: any
+  let c: any, canWaive = false
   try {
-    c = (await platformQuery(`query($id: ID!) { playingContract(where: { id: $id }) { id status contractType league startSeason endSeason signedAt totalValueCents guaranteedCents signingBonusCents paymentTermsDays commissionBps currencyCode athlete { id fullName } team { name } representationAgreement { scope status capBps }
+    c = (await platformQuery(`query($id: ID!) { authenticatedItem { ... on User { role { canManageCommissions } } } playingContract(where: { id: $id }) { id status contractType league startSeason endSeason signedAt totalValueCents guaranteedCents signingBonusCents paymentTermsDays commissionBps currencyCode athlete { id fullName } team { name } representationAgreement { scope status capBps }
       contractYear_contract(orderBy: { season: asc }) { id season baseSalaryCents guaranteedCents rosterBonusCents workoutBonusCents payPeriods paySchedule firstPaymentAt scheduledPayment_contractYear(orderBy: { dueAt: asc }) { id dueAt grossCents status invoice { id } } }
       amendment_contract(orderBy: { createdAt: desc }, take: 20) { id kind reason before after createdAt appliedBy { name } }
-      incentive_contract { id description scheduledPayment_incentive { id status } amountCents likelyToBeEarned status evidence earnedAt } } }`, { id })).playingContract
+      incentive_contract { id description scheduledPayment_incentive { id status } amountCents likelyToBeEarned status evidence earnedAt } } }`, { id }))
+    canWaive = Boolean(c.authenticatedItem?.role?.canManageCommissions); c = c.playingContract
   } catch (e: any) { return <PlatformPage title="Contract"><ErrorState message={e.message} /></PlatformPage> }
   if (!c) notFound()
   return (
@@ -26,6 +27,7 @@ export default async function ContractDetailPage({ params }: { params: Promise<{
         {[['Type', c.contractType.replaceAll('_', ' ')], ['Total value', money(c.totalValueCents, c.currencyCode)], ['Guaranteed', money(c.guaranteedCents, c.currencyCode)], ['Signing bonus', money(c.signingBonusCents, c.currencyCode)], ['Commission', c.commissionBps != null ? `${(c.commissionBps / 100).toFixed(2)}%` : 'Set at signing'], ['Payment terms', termsLabel(c.paymentTermsDays)], ['Signed', day(c.signedAt)]].map(([k, v]) => <Row key={k}><Cell muted>{k}</Cell><Cell>{v}</Cell></Row>)}
         <Row className="justify-end gap-2">
           {c.status === 'negotiating' && <ContractTermsForm c={c} />}
+          {c.status === 'negotiating' && <DropDraft kind="contract" id={c.id} />}
           {['signed', 'active'].includes(c.status) && <AmendTerms kind="change_payment_terms" ids={{ contractId: c.id }} label="Change payment terms" initialDays={c.paymentTermsDays} />}
           {c.status === 'negotiating' && <CommandButton operation="recordContractSigned" args={{ contractId: c.id }} label="Record signed" />}
           {['signed', 'active'].includes(c.status) && <CommandButton operation="generatePaymentSchedule" args={{ contractId: c.id }} label="Generate payment schedule" />}
@@ -49,7 +51,7 @@ export default async function ContractDetailPage({ params }: { params: Promise<{
       {['signed', 'active'].includes(c.status) && (
         <Section title="Payment dates" hint="Changes are recorded as amendments">
           {c.contractYear_contract.flatMap((y: any) => y.scheduledPayment_contractYear).filter((p: any) => ['scheduled', 'late'].includes(p.status) && !p.invoice).slice(0, 12).map((p: any) => (
-            <Row key={p.id}><Cell muted>{day(p.dueAt)}</Cell><Cell className="tabular-nums">{moneyExact(p.grossCents, c.currencyCode)}</Cell><AmendTerms kind="reschedule_payment" ids={{ scheduledPaymentId: p.id }} label="Move date" initial={p.dueAt} />{['signed', 'active'].includes(c.status) && <AmendTerms kind="waive_payment" ids={{ scheduledPaymentId: p.id }} label="Waive" gross={Number(p.grossCents)} currency={c.currencyCode} />}</Row>
+            <Row key={p.id}><Cell muted>{day(p.dueAt)}</Cell><Cell className="tabular-nums">{moneyExact(p.grossCents, c.currencyCode)}</Cell><AmendTerms kind="reschedule_payment" ids={{ scheduledPaymentId: p.id }} label="Move date" initial={p.dueAt} />{canWaive && <AmendTerms kind="waive_payment" ids={{ scheduledPaymentId: p.id }} label="Waive" gross={Number(p.grossCents)} currency={c.currencyCode} />}</Row>
           ))}
         </Section>
       )}

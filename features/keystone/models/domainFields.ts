@@ -12,8 +12,10 @@ export const rel = (ref:string,many=false) => {
   const need = readPermission[ref.split('.')[0]];
   return relationship({ref,many,isFilterable:(args:any)=>canFilterRelations(args)&&(!need||permissions[need](args))});
 };
-export function domainList(fields:Record<string,any>, permission:Permission, scope?:string, immutable=false) {
+/** `readAlso`: other permissions that may read the list (still limited to the session's own athletes by `scope`). Writing stays with `permission`. */
+export function domainList(fields:Record<string,any>, permission:Permission, scope?:string, immutable=false, readAlso:Permission[]=[]) {
   const manage = permissions[permission];
+  const read = (args:any) => manage(args) || readAlso.some(p => permissions[p](args));
   const filter = (args:any): any => {const result=athleteScope(args); return typeof result==='boolean'||!scope ? result : scope==='self' ? result : scope.split('.').reverse().reduce((nested:any, key:string)=>({[key]:nested}),result);};
-  return list({...(immutable?{graphql:{omit:{create:true,delete:true}}}:{}),access:{operation:{query:manage,create:immutable?()=>false:manage,update:immutable?()=>false:manage,delete:()=>false},...(scope?{filter:{query:filter,update:filter}}:{})},fields:{...fields,...trackingFields}});
+  return list({...(immutable?{graphql:{omit:{create:true,delete:true}}}:{}),access:{operation:{query:read,create:immutable?()=>false:manage,update:immutable?()=>false:manage,delete:()=>false},...(scope?{filter:{query:filter,update:filter}}:{})},fields:{...fields,...trackingFields}});
 }

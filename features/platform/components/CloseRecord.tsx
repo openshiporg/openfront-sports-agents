@@ -52,3 +52,31 @@ export function IncentiveNotEarned({ incentiveId }: { incentiveId: string }) {
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </form>
 }
+
+/** Drops a draft deal or contract that fell through before signing, with the reason. */
+export function DropDraft({ kind, id }: { kind: 'deal' | 'contract'; id: string }) {
+  const [open, setOpen] = useState(false)
+  const [reason, setReason] = useState('')
+  const { run, pending, error } = useCommand('dropDraft', () => setOpen(false))
+  if (!open) return <Button variant="outline" size="sm" onClick={() => setOpen(true)}>Drop draft</Button>
+  return <form className="flex w-full flex-col gap-2 rounded-md border p-3" onSubmit={e => { e.preventDefault(); run({ [kind === 'deal' ? 'dealId' : 'contractId']: id, reason: reason.trim() }) }}>
+    <label className="text-sm">Why it fell through<Input required maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} placeholder={kind === 'deal' ? 'Brand went with another athlete' : 'Team withdrew the offer'} /></label>
+    <p className="text-sm text-muted-foreground">The {kind} is kept as terminated. It cannot be reopened.</p>
+    <div className="flex gap-2"><Button type="submit" size="sm" disabled={pending || reason.trim().length < 3}>{pending ? 'Working' : 'Drop draft'}</Button><Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button></div>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+  </form>
+}
+
+/** Completes a deliverable with the link that proves it happened (the post, the photo gallery, the brand's confirmation). */
+export function CompleteDeliverable({ deliverableId }: { deliverableId: string }) {
+  const [open, setOpen] = useState(false)
+  const [link, setLink] = useState('')
+  const { run, pending, error } = useCommand('completeDeliverable', () => setOpen(false))
+  if (!open) return <Button variant="outline" size="sm" onClick={() => setOpen(true)}>Mark completed</Button>
+  const ok = /^https:\/\/[^\s/]+\.[^\s]+$/.test(link.trim())
+  return <form className="flex w-full flex-col gap-2 rounded-md border p-3" onSubmit={e => { e.preventDefault(); run({ deliverableId, proofLink: link.trim() }) }}>
+    <label className="text-sm">Link to the proof<Input type="url" inputMode="url" required maxLength={500} value={link} onChange={e => setLink(e.target.value)} placeholder="https://www.instagram.com/p/..." /></label>
+    <div className="flex gap-2"><Button type="submit" size="sm" disabled={pending || !ok}>{pending ? 'Working' : 'Record completed'}</Button><Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button></div>
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+  </form>
+}

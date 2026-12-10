@@ -6,13 +6,14 @@ import {assertTransition} from './stateMachines';
 // Gym classCapacity.ts lockTransactionKey pattern; all competing writers share athlete key.
 export async function lockTransactionKey(tx:any,key:string){await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`;}
 export function humanCode(prefix:string){return prefix+'-'+crypto.randomBytes(8).toString('hex').toUpperCase();}
-export async function authorizeAthlete(tx:any,context:any,athleteId:string,permission:Permission){
- if(!context.session?.itemId||!permissions[permission]({session:context.session}))throw new DomainError('Not authorized');
+/** `permission` may be a list: holding any one of them is enough. */
+export async function authorizeAthlete(tx:any,context:any,athleteId:string,permission:Permission|Permission[]){
+ if(!context.session?.itemId||![permission].flat().some(p=>permissions[p]({session:context.session})))throw new DomainError('Not authorized');
  const athlete=await tx.athlete.findUnique({where:{id:athleteId},include:{supportStaff:{select:{id:true}}}});
  if(!athlete||(!context.session.data.role.canViewAllClients&&athlete.leadAgentId!==context.session.itemId&&!athlete.supportStaff.some((s:any)=>s.id===context.session.itemId)))throw new DomainError('Athlete not found');return athlete;
 }
 export async function audit(tx:any,context:any,action:string,targetList:string,targetId:string,before:any,after:any,requestId:string){return tx.auditEvent.create({data:{actorId:context.session?.itemId,action,targetList,targetId,before:JSON.parse(JSON.stringify(before??null,(_,v)=>typeof v==='bigint'?v.toString():v)),after:JSON.parse(JSON.stringify(after??null,(_,v)=>typeof v==='bigint'?v.toString():v)),requestId}});}
-export async function command(context:any,permission:Permission,athleteId:string,action:string,args:any,fn:(tx:any)=>Promise<any>){
+export async function command(context:any,permission:Permission|Permission[],athleteId:string,action:string,args:any,fn:(tx:any)=>Promise<any>){
  if(!args.idempotencyKey?.trim())throw new DomainError('Idempotency key required');
  return context.prisma.$transaction(async(tx:any)=>{
   await authorizeAthlete(tx,context,athleteId,permission);

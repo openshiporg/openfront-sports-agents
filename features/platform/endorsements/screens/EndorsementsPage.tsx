@@ -3,6 +3,7 @@ import { DraftDeal } from '../../components/DraftRecord'
 import { PlatformPage, Section, Row, Cell, Empty, ErrorState } from '../../components/Section'
 import { StatusLabel } from '../../components/StatusLabel'
 import { RequestApprovalButton } from '../../components/ApprovalControls'
+import { CompleteDeliverable } from '../../components/CloseRecord'
 import { CommandButton } from '../../components/CommandButton'
 import { platformQuery, money, day } from '../../lib/query'
 import { ScrollTabs } from '../../components/ScrollTabs'
@@ -50,8 +51,8 @@ export default async function EndorsementsPage({ searchParams }: { searchParams:
           {data.deliverables.length ? data.deliverables.map((d: any) => (
             <Row key={d.id}>
               <Cell><StatusLabel value={d.status} className="mr-2" />{d.kind.replaceAll('_', ' ')} <span className="text-muted-foreground">{d.deal?.athlete?.fullName} / {d.deal?.brand?.name}</span></Cell>
-              <Cell muted>{day(d.dueAt)}</Cell>
-              {['scheduled', 'missed'].includes(d.status) && <CommandButton operation="completeDeliverable" args={{ deliverableId: d.id, proofLink: 'https://proof.meridiansports.example/' + d.id }} label="Mark completed" />}
+              <Cell muted>{day(d.dueAt)}{d.status === 'completed' && d.proofLink ? <a href={d.proofLink} target="_blank" rel="noreferrer" className="ml-2 underline">Proof</a> : null}</Cell>
+              {['scheduled', 'missed'].includes(d.status) && <CompleteDeliverable deliverableId={d.id} />}
             </Row>
           )) : <Empty>No deliverables</Empty>}
         </Section>

@@ -5291,6 +5291,7 @@ type Mutation {
   exportAgentPayouts(from: String!, to: String!, idempotencyKey: String!): AgencyJSON!
   draftPlayingContract(athleteId: ID!, teamId: ID!, contractType: String!, startSeason: String!, endSeason: String!, totalValueCents: Int!, guaranteedCents: Int!, signingBonusCents: Int!, paymentTermsDays: Int, idempotencyKey: String!): AgencyJSON!
   draftEndorsementDeal(athleteId: ID!, brandId: ID!, termStart: String!, termEnd: String!, totalValueCents: Int!, paymentTermsDays: Int, currencyCode: String, exclusivityCategory: String, territory: String, idempotencyKey: String!): AgencyJSON!
+  dropDraft(contractId: ID, dealId: ID, reason: String!, idempotencyKey: String!): AgencyJSON!
   createProspect(fullName: String!, sport: String!, league: String!, position: String, email: String, contactAllowedFrom: String, leadAgentId: ID, idempotencyKey: String!): AgencyJSON!
   markProspectLost(athleteId: ID!, reason: String!, note: String, idempotencyKey: String!): AgencyJSON!
   reopenProspect(athleteId: ID!, note: String!, idempotencyKey: String!): AgencyJSON!

@@ -53,8 +53,8 @@ export default async function ClientDetailPage({ params, searchParams }: { param
   try { teams = (await platformQuery(`{ teams(orderBy: { name: asc }, take: 500) { id name } }`)).teams } catch { teams = [] }
   let contacts: any[] = []
   try { contacts = (await platformQuery(`{ contacts(orderBy: { name: asc }, take: 500) { id name doNotContact } }`)).contacts } catch { contacts = [] }
-  let canReassign = false
-  try { canReassign = Boolean((await platformQuery(`{ authenticatedItem { ... on User { role { canViewAllClients } } } }`)).authenticatedItem?.role?.canViewAllClients) } catch { canReassign = false }
+  let canReassign = false, canReceive = false
+  try { const role = (await platformQuery(`{ authenticatedItem { ... on User { role { canViewAllClients canManageCommissions } } } }`)).authenticatedItem?.role; canReassign = Boolean(role?.canViewAllClients); canReceive = Boolean(role?.canManageCommissions) } catch { canReassign = false }
   let pastTerm: any = null
   if (tab === 'overview') { try { pastTerm = (await platformQuery(`query($id: ID!) { termsPastEnd(athleteId: $id) }`, { id })).termsPastEnd } catch { pastTerm = null } }
   const trust = a.clientTrustEntry_athlete.reduce((n: number, e: any) => n + Number(e.amountCents), 0)
@@ -119,7 +119,7 @@ export default async function ClientDetailPage({ params, searchParams }: { param
             <Row key={p.id}>
               <Cell><StatusLabel value={p.status} className="mr-2" />{day(p.dueAt)}</Cell>
               <Cell className="tabular-nums">{moneyExact(p.grossCents, p.currencyCode)}</Cell>
-              {['scheduled', 'late'].includes(p.status) && <MarkReceived paymentId={p.id} currency={p.currencyCode} baseCurrency={baseCurrency} commissionCents={Math.floor(Number(p.grossCents) * Number(p.commissionBps) / 10000)} />}
+              {canReceive && ['scheduled', 'late'].includes(p.status) && <MarkReceived paymentId={p.id} currency={p.currencyCode} baseCurrency={baseCurrency} commissionCents={Math.floor(Number(p.grossCents) * Number(p.commissionBps) / 10000)} />}
             </Row>
           )) : <Empty>No scheduled payments</Empty>}
         </Section>

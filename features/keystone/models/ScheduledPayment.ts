@@ -23,4 +23,5 @@ export const ScheduledPayment = domainList({
     invoice: rel("CommissionInvoice.scheduledPayment_invoice", false),
     commissionInvoiceLine_scheduledPayment: rel("CommissionInvoiceLine.scheduledPayment", true),
     commissionLedgerEntry_scheduledPayment: rel("CommissionLedgerEntry.scheduledPayment", true),
-}, "canManageCommissions", 'athlete', true);
+// The agent who runs the contract or deal sees when its payments fall due; marking received, invoicing and waiving stay with commissions.
+}, "canManageCommissions", 'athlete', true, ['canManageContracts','canManageEndorsements']);

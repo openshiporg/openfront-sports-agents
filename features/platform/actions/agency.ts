@@ -64,6 +64,7 @@ const OPERATIONS: Record<string, string> = {
   setForecastProbabilities: 'mutation($probabilities: AgencyJSON!, $idempotencyKey: String!) { setForecastProbabilities(probabilities: $probabilities, idempotencyKey: $idempotencyKey) }',
   runInvoiceDunning: 'mutation($idempotencyKey: String!) { runInvoiceDunning(idempotencyKey: $idempotencyKey) }',
   generateAutoTasks: 'mutation { generateAutoTasks }',
+  dropDraft: 'mutation($contractId: ID, $dealId: ID, $reason: String!, $idempotencyKey: String!) { dropDraft(contractId: $contractId, dealId: $dealId, reason: $reason, idempotencyKey: $idempotencyKey) }',
 }
 
 export async function runAgencyCommand(operation: string, args: Record<string, unknown>, paths: string[] = []) {
