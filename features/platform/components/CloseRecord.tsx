@@ -12,7 +12,7 @@ const HELP: Record<string, string> = {
   released: 'The team released the player. A reason is required.',
 }
 /** Ends a signed or active deal or contract. Open payments and deliverables are waived only when the operator ticks the box. */
-export function CloseRecord({ kind, id, openPayments, openDeliverables = 0, pendingIncentives = 0, termOver }: { kind: 'deal' | 'contract'; id: string; openPayments: number; openDeliverables?: number; pendingIncentives?: number; termOver: boolean }) {
+export function CloseRecord({ kind, id, openPayments, openDeliverables = 0, pendingIncentives = 0, termOver, canWaivePayments = true }: { kind: 'deal' | 'contract'; id: string; openPayments: number; openDeliverables?: number; pendingIncentives?: number; termOver: boolean; canWaivePayments?: boolean }) {
   const outcomes = kind === 'deal' ? ['completed', 'terminated'] : ['completed', 'terminated', 'released']
   const [open, setOpen] = useState(false)
   const [outcome, setOutcome] = useState(termOver ? 'completed' : 'terminated')
@@ -23,7 +23,9 @@ export function CloseRecord({ kind, id, openPayments, openDeliverables = 0, pend
   const early = outcome !== 'completed'
   const openCount = openPayments + openDeliverables
   const items = [openPayments ? `${openPayments} open payment${openPayments === 1 ? '' : 's'}` : '', openDeliverables ? `${openDeliverables} open deliverable${openDeliverables === 1 ? '' : 's'}` : ''].filter(Boolean).join(' and ')
-  const blocked = (early && reason.trim().length < 3) || (early && openCount > 0 && !waive)
+  // Waiving money is a commissions decision: someone without it can end early only once no payment is open.
+  const needsFinance = early && openPayments > 0 && !canWaivePayments
+  const blocked = needsFinance || (early && reason.trim().length < 3) || (early && openCount > 0 && !waive)
   return <form className="flex w-full flex-col gap-3 rounded-md border p-3" onSubmit={e => { e.preventDefault(); run({ [kind === 'deal' ? 'dealId' : 'contractId']: id, outcome, reason: reason.trim(), waiveOpen: early && waive }) }}>
     <p className="font-mono text-xs uppercase text-muted-foreground">End {kind}</p>
     <div role="radiogroup" aria-label="Outcome" className="inline-flex max-w-full flex-wrap gap-1 self-start rounded-lg bg-muted p-1">
@@ -33,7 +35,8 @@ export function CloseRecord({ kind, id, openPayments, openDeliverables = 0, pend
     {outcome === 'completed' && !termOver && <p className="text-sm text-destructive">The term has not ended yet.</p>}
     {outcome === 'completed' && openCount > 0 && <p className="text-sm text-destructive">Still open: {items}. Settle or waive them first.</p>}
     <label className="text-sm">{early ? 'Reason' : 'Note (optional)'}<Input maxLength={1000} value={reason} onChange={e => setReason(e.target.value)} /></label>
-    {early && openCount > 0 && <label className="flex items-start gap-2 text-sm"><Checkbox checked={waive} onCheckedChange={v => setWaive(v === true)} className="mt-0.5" /><span>Waive {items}. No commission is expected from {openCount === 1 ? 'it' : 'them'}.</span></label>}
+    {needsFinance && <p className="text-sm text-destructive">{openPayments} open payment{openPayments === 1 ? '' : 's'} would be waived. Ask the owner or whoever manages commissions to end this {kind}.</p>}
+    {early && openCount > 0 && !needsFinance && <label className="flex items-start gap-2 text-sm"><Checkbox checked={waive} onCheckedChange={v => setWaive(v === true)} className="mt-0.5" /><span>Waive {items}. No commission is expected from {openCount === 1 ? 'it' : 'them'}.</span></label>}
     {kind === 'contract' && pendingIncentives > 0 && <p className="text-sm text-muted-foreground">{pendingIncentives} pending incentive{pendingIncentives === 1 ? '' : 's'} will be recorded as not earned.</p>}
     <div className="flex gap-2"><Button type="submit" size="sm" disabled={pending || blocked}>{pending ? 'Working' : `Record ${LABEL[outcome].toLowerCase()}`}</Button><Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button></div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

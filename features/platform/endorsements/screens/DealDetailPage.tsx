@@ -30,7 +30,7 @@ export default async function DealDetailPage({ params }: { params: Promise<{ id:
           {draft && <DropDraft kind="deal" id={d.id} />}
           {live && <AmendTerms kind="extend_deal_term" ids={{ dealId: d.id }} label="Extend term" initial={d.termEnd} />}
           {live && <AmendTerms kind="change_payment_terms" ids={{ dealId: d.id }} label="Change payment terms" initialDays={d.paymentTermsDays} />}
-          {live && <CloseRecord kind="deal" id={d.id} termOver={!!d.termEnd && new Date(d.termEnd).getTime() <= Date.now()} openPayments={d.scheduledPayment_endorsementDeal.filter((p: any) => ['scheduled', 'late'].includes(p.status)).length} openDeliverables={d.deliverable_deal.filter((x: any) => ['scheduled', 'missed'].includes(x.status)).length} />}
+          {live && <CloseRecord canWaivePayments={canWaive} kind="deal" id={d.id} termOver={!!d.termEnd && new Date(d.termEnd).getTime() <= Date.now()} openPayments={d.scheduledPayment_endorsementDeal.filter((p: any) => ['scheduled', 'late'].includes(p.status)).length} openDeliverables={d.deliverable_deal.filter((x: any) => ['scheduled', 'missed'].includes(x.status)).length} />}
         </Row>
       </Section>
       <Section title="Deliverables" hint={String(d.deliverable_deal.length)}>

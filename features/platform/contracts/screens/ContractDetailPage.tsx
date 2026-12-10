@@ -32,7 +32,7 @@ export default async function ContractDetailPage({ params }: { params: Promise<{
           {['signed', 'active'].includes(c.status) && <AmendTerms kind="change_payment_terms" ids={{ contractId: c.id }} label="Change payment terms" initialDays={c.paymentTermsDays} />}
           {c.status === 'negotiating' && <CommandButton operation="recordContractSigned" args={{ contractId: c.id }} label="Record signed" />}
           {['signed', 'active'].includes(c.status) && <CommandButton operation="generatePaymentSchedule" args={{ contractId: c.id }} label="Generate payment schedule" />}
-          {['signed', 'active'].includes(c.status) && <CloseRecord kind="contract" id={c.id} termOver={Number(String(c.endSeason || '').slice(0, 4)) <= new Date().getUTCFullYear()} openPayments={[...c.contractYear_contract.flatMap((y: any) => y.scheduledPayment_contractYear), ...c.incentive_contract.flatMap((i: any) => i.scheduledPayment_incentive)].filter((p: any) => ['scheduled', 'late'].includes(p.status)).length} pendingIncentives={c.incentive_contract.filter((i: any) => i.status === 'pending').length} />}
+          {['signed', 'active'].includes(c.status) && <CloseRecord canWaivePayments={canWaive} kind="contract" id={c.id} termOver={Number(String(c.endSeason || '').slice(0, 4)) <= new Date().getUTCFullYear()} openPayments={[...c.contractYear_contract.flatMap((y: any) => y.scheduledPayment_contractYear), ...c.incentive_contract.flatMap((i: any) => i.scheduledPayment_incentive)].filter((p: any) => ['scheduled', 'late'].includes(p.status)).length} pendingIncentives={c.incentive_contract.filter((i: any) => i.status === 'pending').length} />}
         </Row>
       </Section>
       <Section title="Contract years">
