@@ -28,6 +28,18 @@ export const crmMutations={
    await audit(tx,c,breach?'interaction.logged_before_contact_window':'interaction.logged','Interaction',row.id,null,{...row,contactAllowedFrom:ath?.contactAllowedFrom??null},a.idempotencyKey);return row;
   });
  },
+ // A to-do someone adds by hand for one of their athletes, for themselves or a colleague.
+ async addTask(_:unknown,a:any,c:any){
+  return command(c,'canManageAthletes',String(a.athleteId||''),'addTask',a,async tx=>{
+   const title=clip(a.title,200);if(title.length<3)throw new DomainError('Say what needs doing');
+   const dueAt=new Date(a.dueAt);if(!Number.isFinite(dueAt.getTime()))throw new DomainError('Choose a due date');
+   const priority=['normal','high','urgent'].includes(a.priority)?a.priority:'normal';
+   const assigneeId=String(a.assigneeId||c.session.itemId);
+   if(!await tx.user.findUnique({where:{id:assigneeId},select:{id:true}}))throw new DomainError('Person not found');
+   const row=await tx.task.create({data:{title,athleteId:a.athleteId,assigneeId,dueAt,priority,status:'open'}});
+   await audit(tx,c,'task.added','Task',row.id,null,row,a.idempotencyKey);return row;
+  });
+ },
  // Task completion. Athlete tasks need athlete access; athlete-less tasks (certification renewals) belong to their assignee or a user who can view all clients.
  async completeTask(_:unknown,a:any,c:any){
   if(!c.session?.itemId||!permissions.canManageAthletes({session:c.session}))throw new DomainError('Not authorized');
@@ -51,4 +63,5 @@ export const crmTypeDefs=`
  extend type Mutation {
   logInteraction(athleteId:ID!,contactId:ID,brandId:ID,kind:String!,summary:String!,occurredAt:String,nextStepAt:String,acknowledgeContactWindow:Boolean,idempotencyKey:String!):AgencyJSON!
   completeTask(taskId:ID!,idempotencyKey:String!):AgencyJSON!
+  addTask(athleteId:ID!,title:String!,dueAt:String!,priority:String,assigneeId:ID,idempotencyKey:String!):AgencyJSON!
  }`;

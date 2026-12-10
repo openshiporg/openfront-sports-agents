@@ -5278,6 +5278,7 @@ type Mutation {
   refundInvoicePayment(paymentId: ID!, amountCents: Int!, reason: String!, approvalId: ID, idempotencyKey: String!): AgencyJSON!
   logInteraction(athleteId: ID!, contactId: ID, brandId: ID, kind: String!, summary: String!, occurredAt: String, nextStepAt: String, acknowledgeContactWindow: Boolean, idempotencyKey: String!): AgencyJSON!
   completeTask(taskId: ID!, idempotencyKey: String!): AgencyJSON!
+  addTask(athleteId: ID!, title: String!, dueAt: String!, priority: String, assigneeId: ID, idempotencyKey: String!): AgencyJSON!
   requestDocumentUpload(athleteId: ID!, kind: String!, fileName: String!, mimeType: String!, byteSize: Int!, sha256: String!, idempotencyKey: String!): AgencyJSON!
   finalizeDocumentUpload(documentId: ID!, idempotencyKey: String): AgencyJSON!
   downloadDocument(documentId: ID!, idempotencyKey: String): AgencyJSON!
