@@ -58,3 +58,13 @@ test('entries text labels what the entries are', () => {
   assert.equal(entriesText(0, 2), '2 reversals')
   assert.equal(entriesText(0, 0), 'no entries')
 })
+
+test('agent splits: shares add up to 100%, one line per person, empty clears', async () => {
+  const { validateSplits } = await import('./payout')
+  assert.deepEqual(validateSplits([{ userId: 'a', shareBps: 7000 }, { userId: 'b', shareBps: 3000 }]), [{ userId: 'a', shareBps: 7000 }, { userId: 'b', shareBps: 3000 }])
+  assert.deepEqual(validateSplits([]), [])
+  assert.throws(() => validateSplits([{ userId: 'a', shareBps: 7000 }]), /100%/)
+  assert.throws(() => validateSplits([{ userId: 'a', shareBps: 5000 }, { userId: 'a', shareBps: 5000 }]), /once/)
+  assert.throws(() => validateSplits([{ userId: '', shareBps: 10000 }]), /person/)
+  assert.throws(() => validateSplits([{ userId: 'a', shareBps: 0 }, { userId: 'b', shareBps: 10000 }]), /more than 0%/)
+})

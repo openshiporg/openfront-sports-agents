@@ -59,3 +59,14 @@ export function breakdownParts(s: Stmt, money: (c: number) => string): string[] 
 export const breakdownText = (s: Stmt, money: (c: number) => string) => breakdownParts(s, money).join(' − ');
 /** "6 allocations, 1 reversal" for the entries behind a figure. */
 export const entriesText = (allocations: number, reversals: number) => [allocations && plural(allocations, 'allocation'), reversals && plural(reversals, 'reversal')].filter(Boolean).join(', ') || 'no entries';
+
+/** Who shares a client's commission. Shares are basis points and must add up to 100%; an empty list means the agency keeps it all. */
+export function validateSplits(rows: unknown): { userId: string; shareBps: number }[] {
+  if (!Array.isArray(rows) || rows.length > 10) throw new DomainError('Give up to 10 people and their shares');
+  const out = rows.map((r: any) => ({ userId: String(r?.userId ?? '').trim(), shareBps: Number(r?.shareBps) }));
+  if (out.some((r) => !r.userId)) throw new DomainError('Choose a person for every share');
+  if (out.some((r) => !Number.isInteger(r.shareBps) || r.shareBps < 1 || r.shareBps > 10000)) throw new DomainError('Each share must be more than 0% and at most 100%');
+  if (new Set(out.map((r) => r.userId)).size !== out.length) throw new DomainError('Each person can appear once');
+  if (out.length && out.reduce((n, r) => n + r.shareBps, 0) !== 10000) throw new DomainError('Shares must add up to 100%');
+  return out;
+}

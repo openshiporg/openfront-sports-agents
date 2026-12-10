@@ -16,7 +16,7 @@ import {closeOutTypeDefs,closeOutMutations,closeOutQueries} from './closeOut';
 import {certificationTypeDefs,certificationMutations} from './certifications';
 import {profileTypeDefs,profileMutations} from './profile';
 import {directoryTypeDefs,directoryMutations} from './directory';
-import {payoutTypeDefs,payoutQueries,payoutMutations,voidMutations} from './payouts';
+import {payoutTypeDefs,payoutQueries,payoutMutations,voidMutations,splitQueries,splitMutations} from './payouts';
 import {dealScheduleTypeDefs,dealScheduleQueries,dealScheduleMutations} from './dealSchedule';
 import {forecastTypeDefs,forecastQueries,forecastMutations} from './forecast';
 import {agingTypeDefs,agingQueries,agingMutations} from './aging';
@@ -41,9 +41,9 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
     `,
     resolvers: {
       Query: userFacingAll({ 
-        redirectToInit, storeLogo, ...agencyQueries, ...portalQueries,...reconcileQueries,...conversionQueries,...agingQueries,...forecastQueries,...dealScheduleQueries,...payoutQueries,...trustReconQueries,...closeOutQueries,
+        redirectToInit, storeLogo, ...agencyQueries, ...portalQueries,...reconcileQueries,...conversionQueries,...agingQueries,...forecastQueries,...dealScheduleQueries,...payoutQueries,...splitQueries,...trustReconQueries,...closeOutQueries,
       }),
-      Mutation: userFacingAll({...agencyMutations,...forecastMutations,...dealScheduleMutations,...refundMutations,...crmMutations,...documentMutations,...termsMutations,...reconcileMutations,...draftingMutations,...prospectMutations,...lifecycleMutations,...closeOutMutations,...agingMutations,...payoutMutations,...voidMutations,...directoryMutations,...profileMutations,...certificationMutations,...conversionMutations,...lostMutations,...portalMutations,...trustReconMutations,ensureOnboardingRecord,updateActiveUser,requestManagerApproval,decideManagerApproval}),
+      Mutation: userFacingAll({...agencyMutations,...forecastMutations,...dealScheduleMutations,...refundMutations,...crmMutations,...documentMutations,...termsMutations,...reconcileMutations,...draftingMutations,...prospectMutations,...lifecycleMutations,...closeOutMutations,...agingMutations,...payoutMutations,...voidMutations,...splitMutations,...directoryMutations,...profileMutations,...certificationMutations,...conversionMutations,...lostMutations,...portalMutations,...trustReconMutations,ensureOnboardingRecord,updateActiveUser,requestManagerApproval,decideManagerApproval}),
     },
   });
 }

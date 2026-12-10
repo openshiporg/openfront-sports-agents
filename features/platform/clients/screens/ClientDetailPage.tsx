@@ -131,11 +131,11 @@ export default async function ClientDetailPage({ params, searchParams }: { param
               <Row key={i.id}><Cell><StatusLabel value={i.status} className="mr-2" />{i.number}</Cell><Cell className="tabular-nums">{moneyExact(i.paidCents)} of {moneyExact(i.totalCents)}</Cell></Row>
             )) : <Empty>No invoices</Empty>}
           </Section>
-          <Section title="Ledger">
+          {canReceive && <Section title="Ledger">
             {a.commissionLedgerEntry_athlete.length ? a.commissionLedgerEntry_athlete.map((e: any) => (
               <Row key={e.id}><Cell>{e.entryType.replaceAll('_', ' ')}</Cell><Cell muted>{e.reason}</Cell><Cell className="tabular-nums">{moneyExact(e.amountCents)}</Cell></Row>
             )) : <Empty>No ledger entries</Empty>}
-          </Section>
+          </Section>}
         </>
       )}
       {tab === 'trust' && (

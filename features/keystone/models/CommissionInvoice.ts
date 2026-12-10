@@ -15,4 +15,5 @@ export const CommissionInvoice = domainList({
     commissionInvoiceLine_invoice: rel("CommissionInvoiceLine.invoice", true),
     commissionLedgerEntry_invoice: rel("CommissionLedgerEntry.invoice", true),
     clientTrustEntry_invoice: rel("ClientTrustEntry.invoice", true),
-}, "canManageCommissions", 'athlete', true);
+// The agent who runs the client sees that client's invoices and whether they are paid; creating, sending and voiding stay with commissions.
+}, "canManageCommissions", 'athlete', true, ['canManageContracts','canManageEndorsements']);

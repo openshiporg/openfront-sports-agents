@@ -6,6 +6,7 @@ import { ExportPayouts } from '../components/ExportPayouts'
 import { ScrollTabs } from '../../components/ScrollTabs'
 import { VoidPayout } from '../components/VoidPayout'
 import { SettlePayout } from '../components/SettlePayout'
+import { SetSplits } from '../components/SetSplits'
 import { RefundPayment } from '../components/RefundPayment'
 import { CommandButton } from '../../components/CommandButton'
 import { platformQuery, moneyExact, day } from '../../lib/query'
@@ -37,7 +38,8 @@ export default async function CommissionsPage({ searchParams }: { searchParams: 
   let rec: any = null, recError = ''
   let aging: any = null, agingError = ''
   let payables: any = null
-  if (tab === 'payouts') { try { payables = (await platformQuery(`{ agentPayables }`)).agentPayables } catch { payables = null } }
+  let sheet: any = null
+  if (tab === 'payouts') { try { const r = await platformQuery(`{ agentPayables agentSplitSheet }`); payables = r.agentPayables; sheet = r.agentSplitSheet } catch { payables = null } }
   if (tab === 'aging') { try { aging = (await platformQuery(`{ invoiceAging }`)).invoiceAging } catch (e: any) { agingError = e.message } }
   if (tab === 'reconcile') {
     try {
@@ -199,6 +201,16 @@ export default async function CommissionsPage({ searchParams }: { searchParams: 
             )) : <Empty>No payments recorded</Empty>}
           </Section>
         </>
+      )}
+      {tab === 'payouts' && sheet && (
+        <Section title="Commission split by client" hint="Who shares each client's commission when it is received">
+          {sheet.clients.length ? sheet.clients.map((cl: any) => (
+            <div key={cl.id} className="flex flex-col gap-2 border-b px-3 py-2.5 text-sm last:border-b-0">
+              <div className="min-w-0"><div className="truncate font-medium">{cl.name}</div><div className="text-xs text-muted-foreground">{cl.splits.length ? cl.splits.map((x: any) => `${x.name} ${(x.shareBps / 100).toFixed(x.shareBps % 100 ? 2 : 0)}%`).join(' · ') : `No split set: the agency keeps it all${cl.leadAgent ? ` · lead agent ${cl.leadAgent}` : ''}`}</div></div>
+              <SetSplits athleteId={cl.id} staff={sheet.staff} current={cl.splits} />
+            </div>
+          )) : <Empty>No clients yet</Empty>}
+        </Section>
       )}
       {tab === 'payouts' && payables && (
         <Section title="Agent statement" hint="Allocated − reversed − paid = owed">

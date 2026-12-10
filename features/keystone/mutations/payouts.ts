@@ -1,6 +1,7 @@
 import {permissions} from '../access';
 import {audit,lockTransactionKey} from '../lib/agencyCommand';
-import {netOwed,validatePayout,checkSettlement,agentStatement,validateVoid} from '../lib/payout';
+import {netOwed,validatePayout,checkSettlement,agentStatement,validateVoid,validateSplits} from '../lib/payout';
+import {command} from '../lib/agencyCommand';
 import {DomainError} from '../lib/errors';
 import {assertTransition} from '../lib/stateMachines';
 import {getOrCreateIdempotencyAttempt,updateIdempotencyAttempt} from '../utils/idempotency';
@@ -48,6 +49,32 @@ export const payoutMutations={
   },{timeout:60000,maxWait:15000});
  },
 };
+export const splitQueries={
+ /** Every client with the people who share its commission, and the staff who can be given a share. */
+ async agentSplitSheet(_:unknown,__:unknown,c:any){
+  gate(c);
+  const [clients,staff]=await Promise.all([
+   c.prisma.athlete.findMany({where:{status:'client'},orderBy:{fullName:'asc'},take:2000,select:{id:true,fullName:true,leadAgent:{select:{name:true}},agentSplit_athlete:{where:{dealId:null},orderBy:{shareBps:'desc'},select:{userId:true,shareBps:true,user:{select:{name:true}}}}}}),
+   c.prisma.user.findMany({orderBy:{name:'asc'},take:500,select:{id:true,name:true}}),
+  ]);
+  return {staff,clients:clients.map((a:any)=>({id:a.id,name:a.fullName,leadAgent:a.leadAgent?.name||'',splits:a.agentSplit_athlete.map((s:any)=>({userId:s.userId,name:s.user?.name||'Unnamed',shareBps:s.shareBps}))}))};
+ },
+};
+export const splitMutations={
+ /** Sets who shares a client's commission from now on. Money already received keeps the split it was allocated with. */
+ async setAgentSplits(_:unknown,a:any,c:any){
+  gate(c);const rows=validateSplits(a.splits);
+  return command(c,'canManageCommissions',String(a.athleteId||''),'setAgentSplits',a,async tx=>{
+   const people=await tx.user.findMany({where:{id:{in:rows.map(r=>r.userId)}},select:{id:true}});
+   if(people.length!==rows.length)throw new DomainError('Person not found');
+   const before=await tx.agentSplit.findMany({where:{athleteId:a.athleteId,dealId:null},select:{userId:true,shareBps:true}});
+   await tx.agentSplit.deleteMany({where:{athleteId:a.athleteId,dealId:null}});
+   if(rows.length)await tx.agentSplit.createMany({data:rows.map(r=>({athleteId:a.athleteId,userId:r.userId,shareBps:r.shareBps}))});
+   await audit(tx,c,'agent.splits_set','Athlete',a.athleteId,{splits:before},{splits:rows},a.idempotencyKey);
+   return {athleteId:a.athleteId,splits:rows};
+  });
+ },
+};
 export const voidMutations={
  /** Voids a recorded payout (for example a bounced wire). Its ledger entries become payable again exactly once.
   *  Manager only, reason required, audited; a voided payout cannot be voided again. */
@@ -76,6 +103,7 @@ export const voidMutations={
  },
 };
 export const payoutTypeDefs=`
- extend type Query { agentPayables:AgencyJSON! }
+ extend type Query { agentPayables:AgencyJSON! agentSplitSheet:AgencyJSON! }
+ extend type Mutation { setAgentSplits(athleteId:ID!,splits:AgencyJSON!,idempotencyKey:String!):AgencyJSON! }
  extend type Mutation { voidAgentPayout(payoutId:ID!,reason:String!,idempotencyKey:String!):AgencyJSON! }
  extend type Mutation { recordAgentPayout(payeeUserId:ID!,reference:String!,paidOn:String!,method:String,note:String,expectedCents:Int!,idempotencyKey:String!):AgencyJSON! }`;
