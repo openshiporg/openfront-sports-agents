@@ -17,7 +17,7 @@ export const VIEW_ORDER = [
   "checkbox",
   "json",
   "integer",
-  "@keystone-6/core/fields/types/calendarDay/views",
+  "calendarDay",
   "image",
   "bigInt"
 ];
