@@ -1,4 +1,4 @@
-![openfront-sports-agents](.github/logo.svg)
+![openfront-sports-agents](https://github.com/user-attachments/assets/f8afb6b6-e0a9-40e3-94c7-22402f9fc23b)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fopenshiporg%2Fopenfront-sports-agents&env=DATABASE_URL%2CSESSION_SECRET%2CS3_BUCKET_NAME%2CS3_REGION%2CS3_ENDPOINT%2CS3_ACCESS_KEY_ID%2CS3_SECRET_ACCESS_KEY)
 
