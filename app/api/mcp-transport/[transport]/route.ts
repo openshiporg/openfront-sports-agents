@@ -14,6 +14,7 @@ import {
 } from 'graphql';
 import { getBaseUrl, getServerGraphQLTarget } from '@/features/dashboard/lib/getBaseUrl';
 import { keystoneContext } from '@/features/keystone/context';
+import { authorizeMcpRequest } from '@/features/keystone/mcp-oauth/http';
 
 // Get simple type name for display
 function getSimpleTypeName(type: any): string {
@@ -27,12 +28,12 @@ function getSimpleTypeName(type: any): string {
 }
 
 // Execute GraphQL query with authentication
-async function executeGraphQL(query: string, graphqlEndpoint: string, cookie: string, doFetch: typeof fetch = fetch): Promise<any> {
+async function executeGraphQL(query: string, graphqlEndpoint: string, auth: Record<string, string>, doFetch: typeof fetch = fetch): Promise<any> {
   const response = await doFetch(graphqlEndpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Cookie': cookie,
+      ...auth,
     },
     body: JSON.stringify({ query }),
   });
@@ -45,12 +46,12 @@ async function executeGraphQL(query: string, graphqlEndpoint: string, cookie: st
 }
 
 // Get GraphQL schema from introspection
-async function getGraphQLSchema(graphqlEndpoint: string, cookie: string, doFetch: typeof fetch = fetch): Promise<GraphQLSchema> {
+async function getGraphQLSchema(graphqlEndpoint: string, auth: Record<string, string>, doFetch: typeof fetch = fetch): Promise<GraphQLSchema> {
   const response = await doFetch(graphqlEndpoint, {
     method: 'POST',
     headers: { 
       'Content-Type': 'application/json',
-      'Cookie': cookie,
+      ...auth,
     },
     body: JSON.stringify({ query: getIntrospectionQuery() }),
   });
@@ -79,16 +80,25 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
     const { endpoint: graphqlEndpoint, fetch: internalFetch } = await getServerGraphQLTarget(request.headers);
     const gqlFetch = internalFetch ?? fetch;
     
-    // Extract cookie from request
-    const cookie = request.headers.get('cookie') || ''
   
     // Get the GraphQL schema
     // Keystone's in-process schema: public introspection is off in production. Operations still run
-    // through the session-aware GraphQL endpoint below with the caller's cookie.
+    // through the session-aware GraphQL endpoint below with the caller's cookie or token.
     const schema = keystoneContext.graphql.schema;
     
     // Parse the JSON-RPC request
     const body = await request.json();
+
+    // Every call runs as one Keystone user: the session cookie (built-in assistant)
+    // or an MCP OAuth token. Without either, answer with the OAuth challenge.
+    const authorization = await authorizeMcpRequest(keystoneContext, request, body);
+    if (authorization instanceof Response) return authorization;
+    const auth = authorization.forwardHeaders;
+
+    // Notifications have no response body (Streamable HTTP: 202 Accepted)
+    if (typeof body.method === 'string' && body.method.startsWith('notifications/')) {
+      return new Response(null, { status: 202 });
+    }
     
     // Handle the request based on method
     if (body.method === 'initialize') {
@@ -368,7 +378,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
           `.trim();
           
           // Execute the query
-          const result = await executeGraphQL(queryString, graphqlEndpoint, cookie || '', gqlFetch);
+          const result = await executeGraphQL(queryString, graphqlEndpoint, auth, gqlFetch);
           
           return new Response(JSON.stringify({
             jsonrpc: '2.0',
@@ -621,7 +631,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
           `.trim();
           
           // Execute the mutation
-          const result = await executeGraphQL(mutationString, graphqlEndpoint, cookie || '', gqlFetch);
+          const result = await executeGraphQL(mutationString, graphqlEndpoint, auth, gqlFetch);
           
           // Mark that data has changed
           dataHasChanged = true;
@@ -660,7 +670,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
           `.trim();
           
           // Execute the mutation
-          const result = await executeGraphQL(mutationString, graphqlEndpoint, cookie || '', gqlFetch);
+          const result = await executeGraphQL(mutationString, graphqlEndpoint, auth, gqlFetch);
           
           // Mark that data has changed
           dataHasChanged = true;
@@ -698,7 +708,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
           `.trim();
           
           // Execute the mutation
-          const result = await executeGraphQL(mutationString, graphqlEndpoint, cookie || '', gqlFetch);
+          const result = await executeGraphQL(mutationString, graphqlEndpoint, auth, gqlFetch);
           
           // Mark that data has changed
           dataHasChanged = true;
@@ -851,7 +861,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tra
           `.trim();
           
           // Execute the search query
-          const result = await executeGraphQL(queryString, graphqlEndpoint, cookie || '', gqlFetch);
+          const result = await executeGraphQL(queryString, graphqlEndpoint, auth, gqlFetch);
           
           return new Response(JSON.stringify({
             jsonrpc: '2.0',
