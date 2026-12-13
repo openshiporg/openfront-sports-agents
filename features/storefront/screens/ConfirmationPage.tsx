@@ -20,7 +20,7 @@ export default async function ConfirmationPage({ params, searchParams }: { param
       <div className="rise mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-10">
         <p className="eyebrow">Payment</p>
         <h1 className="display text-3xl font-extrabold uppercase leading-none tracking-tight text-white md:text-5xl mt-4">{i.balanceCents === 0 ? 'Payment received' : i.payments.length && i.payments.every((p: any) => (p.refundedAmount || 0) >= p.amount) ? 'Payment refunded' : i.payments.length ? 'Payment recorded' : 'No payment recorded'}</h1>
-        <p className="mt-3 text-zinc-400">Invoice <span className="font-semibold text-[#e2c27f]" data-testid="confirmation-code">{i.number}</span> · commission for {i.athleteName}</p>
+        <p className="mt-3 text-zinc-400">Invoice <span className="font-semibold text-white" data-testid="confirmation-code">{i.number}</span> · commission for {i.athleteName}</p>
         <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
           {i.payments.map((p: any) => (
             <li key={p.id} className={row}>

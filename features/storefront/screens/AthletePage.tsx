@@ -31,11 +31,11 @@ export default async function AthletePage({ params }: Props) {
   const social = Object.entries(a.socialHandles || {}).filter(([k, v]) => networks[k] && typeof v === 'string' && v.trim())
   return (
     <Shell name={data.name} mark={<StoreLogoMark />}>
-      <div className={`${page} grid gap-8 py-10 md:grid-cols-[2fr_3fr] md:gap-14 md:py-16`}>
-        <div className="rise md:sticky md:top-24 md:self-start">
-        <AthletePhoto athlete={a} sizes="(min-width:768px) 40vw, 100vw" priority className="ring-1 ring-white/10" />
+      <div className={`${page} profile grid gap-6 py-5 md:grid-cols-[2fr_3fr] md:gap-14 md:py-16`}>
+        <div className="md:sticky md:top-24 md:self-start">
+        <AthletePhoto athlete={a} sizes="(min-width:768px) 40vw, 100vw" priority className="profile-photo" />
         </div>
-        <div className="rise-late">
+        <div className="min-w-0">
           {a.sport ? <p className="eyebrow">{a.sport}</p> : null}
           <h1 className="display mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-tight text-white md:text-6xl">{a.fullName}</h1>
           <p className="mt-3 text-lg text-zinc-300">{athleteLine(a)}</p>
@@ -45,16 +45,16 @@ export default async function AthletePage({ params }: Props) {
                 const handle = String(v).trim().replace(/^@/, '')
                 const followers = Number(a.followerCounts?.[k])
                 return (
-                  <li key={k} className="rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5">
+                  <li key={k} className="py-1.5">
                     {networks[k][0]}: <a className="link" href={networks[k][1] + encodeURIComponent(handle)} rel="noreferrer">@{handle}</a>
-                    {followers > 0 ? <span className="text-zinc-400"> · <span className="font-semibold text-[#e2c27f]">{count(followers)}</span> followers</span> : null}
+                    {followers > 0 ? <span className="text-zinc-400"> · <span className="font-semibold text-white">{count(followers)}</span> followers</span> : null}
                   </li>
                 )
               })}
             </ul>
           ) : null}
-          <div className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-5 md:p-7">
-          <h2 className="display text-xl font-bold uppercase tracking-tight text-white md:text-2xl">Send a partnership inquiry</h2>
+          <div className="inquiry">
+          <h2 className="display text-xl font-bold uppercase tracking-tight text-white md:text-2xl">Partnership inquiry</h2>
           <p className="mb-6 mt-2 max-w-md text-sm text-zinc-400">It goes to {a.fullName}&apos;s agent{data.name ? ` at ${data.name}` : ''}, who replies by email.</p>
           <InquiryForm athleteId={a.id} athleteName={a.fullName} formKey={randomUUID()} />
           </div>

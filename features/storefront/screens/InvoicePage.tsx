@@ -39,7 +39,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
           <li className={`${row} text-lg font-semibold text-white`}><span>Balance due</span><span>{usd(i.balanceCents, i.currencyCode)}</span></li>
         </ul>
         {!payable
-          ? <p className="mt-6 font-semibold text-[#e2c27f]">Paid in full.</p>
+          ? <p className="mt-6 font-semibold text-white">Paid in full.</p>
           : i.cardPayable
             ? <InvoicePayment invoiceId={i.id} proof={proof} balanceLabel={usd(i.balanceCents, i.currencyCode)} />
             : <div className="mt-8 space-y-2">

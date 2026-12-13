@@ -13,7 +13,7 @@ export default function LookupPage({ mark, name }: { mark?: React.ReactNode; nam
   return (
     <Shell mark={mark} name={name}>
       <div className={`${page} py-12 md:py-20`}>
-      <div className="rise mx-auto max-w-lg rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-10">
+      <div className="lookup">
       <p className="eyebrow">Clients</p>
       <h1 className="display text-3xl font-extrabold uppercase leading-none tracking-tight text-white md:text-5xl mt-4">Pay an invoice</h1>
       <p className="mb-8 mt-3 max-w-md text-zinc-400">Enter the invoice number and the email address the invoice was sent to.</p>
