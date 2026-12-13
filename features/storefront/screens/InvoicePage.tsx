@@ -23,7 +23,7 @@ export default async function InvoicePage({ params, searchParams }: { params: Pr
   return (
     <Shell name={data.name} mark={<StoreLogoMark />}>
       <div className={`${page} py-12 md:py-20`}>
-      <div className="rise mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-10">
+      <div className="lookup">
         <p className="eyebrow">Commission invoice</p>
         <h1 className="display text-3xl font-extrabold uppercase leading-none tracking-tight text-white md:text-5xl mt-4 break-words">Invoice {i.number}</h1>
         <p className="mt-3 text-zinc-400">Commission for {i.athleteName}{payable && i.dueAt ? ` · due ${day(i.dueAt)}` : ''}</p>

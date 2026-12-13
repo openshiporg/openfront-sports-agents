@@ -16,6 +16,7 @@ export function Shell({ name, mark, children }: { name?: string | null; mark?: R
           <nav aria-label="Main" className="hidden items-center gap-9 md:flex">
             {links.map(l => <Link key={l.href} href={l.href}>{l.label}</Link>)}
           </nav>
+          <Link href="/invoice" className="ml-auto inline-flex min-h-11 shrink-0 items-center border border-white/45 px-2 text-[13px] font-semibold md:hidden">Pay an invoice</Link>
           <MobileNav name={name || 'Menu'} links={links} fontClass={display.variable} />
         </div>
       </header>

@@ -17,7 +17,7 @@ export default async function ConfirmationPage({ params, searchParams }: { param
   return (
     <Shell name={data.name} mark={<StoreLogoMark />}>
       <div className={`${page} py-12 md:py-20`}>
-      <div className="rise mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-10">
+      <div className="lookup">
         <p className="eyebrow">Payment</p>
         <h1 className="display text-3xl font-extrabold uppercase leading-none tracking-tight text-white md:text-5xl mt-4">{i.balanceCents === 0 ? 'Payment received' : i.payments.length && i.payments.every((p: any) => (p.refundedAmount || 0) >= p.amount) ? 'Payment refunded' : i.payments.length ? 'Payment recorded' : 'No payment recorded'}</h1>
         <p className="mt-3 text-zinc-400">Invoice <span className="font-semibold text-white" data-testid="confirmation-code">{i.number}</span> · commission for {i.athleteName}</p>

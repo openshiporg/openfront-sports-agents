@@ -13,7 +13,7 @@ export function InquiryForm({ athleteId, athleteName, formKey }: { athleteId: st
   if (state.ok) return <p role="status" className="max-w-md border-l-2 border-[#ff5938] pl-4 text-zinc-200"><span className="font-semibold text-white">Inquiry sent.</span> {athleteName}&apos;s agent has it and will reply to the email you gave.</p>
   const v = state.values || {}
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="max-w-xl space-y-4">
       <input type="hidden" name="athleteId" value={athleteId} />
       <input type="hidden" name="key" value={formKey} />
       <div><label htmlFor="iq-name" className={label}>Your name</label><Input id="iq-name" name="name" defaultValue={v.name} autoComplete="name" required maxLength={120} /></div>
