@@ -5,7 +5,11 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { confirmPayment, startPayment } from '../lib/data'
 
-declare global { interface Window { Stripe?: any } }
+declare global {
+  interface Window {
+    Stripe?: any
+  }
+}
 
 function loadStripe(): Promise<void> {
   if (window.Stripe) return Promise.resolve()
@@ -18,7 +22,15 @@ function loadStripe(): Promise<void> {
   })
 }
 
-export function InvoicePayment({ invoiceId, proof, balanceLabel }: { invoiceId: string; proof: string; balanceLabel: string }) {
+export function InvoicePayment({
+  invoiceId,
+  proof,
+  balanceLabel,
+}: {
+  invoiceId: string
+  proof: string
+  balanceLabel: string
+}) {
   const router = useRouter()
   const key = useRef(crypto.randomUUID())
   const stripeRef = useRef<any>(null)
@@ -41,28 +53,48 @@ export function InvoicePayment({ invoiceId, proof, balanceLabel }: { invoiceId: 
         elementsRef.current = stripeRef.current.elements({ clientSecret: started.clientSecret })
         elementsRef.current.create('payment').mount('#payment-element')
         setReady(true)
-      } catch (e: any) { setError(e.message || 'Payment could not start') }
+      } catch (e: any) {
+        setError(e.message || 'Payment could not start')
+      }
     })()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [invoiceId, proof])
 
   async function pay() {
-    setBusy(true); setError(null)
+    setBusy(true)
+    setError(null)
     const result = await stripeRef.current.confirmPayment({ elements: elementsRef.current, redirect: 'if_required' })
-    if (result.error) { setError(result.error.message || 'Payment failed'); setBusy(false); return }
+    if (result.error) {
+      setError(result.error.message || 'Payment failed')
+      setBusy(false)
+      return
+    }
     const done = await confirmPayment(paymentId.current, proof)
-    if (!done.ok) { setError(done.error); setBusy(false); return }
+    if (!done.ok) {
+      setError(done.error)
+      setBusy(false)
+      return
+    }
     // Replace, so Back does not return to the now-paid invoice's card form.
     router.replace(`/invoice/${invoiceId}/confirmation?proof=${encodeURIComponent(proof)}`)
   }
 
   return (
-    <div className="mt-8 space-y-4">
-      <h2 className="display text-xl font-bold uppercase tracking-tight text-white">Pay by card</h2>
-      {!ready && !error ? <p className="text-sm text-zinc-400">Loading the card form…</p> : null}
-      <div id="payment-element" className="rounded-xl bg-white p-4" />
-      {error ? <p role="alert" className="text-sm text-red-400">{error}</p> : null}
-      <Button onClick={pay} disabled={!ready || busy}>{busy ? 'Paying…' : `Pay ${balanceLabel}`}</Button>
+    <div className="card-form" aria-busy={busy}>
+      <h2 className="title">Pay by card</h2>
+      {!ready && !error ? <p role="status" className="text-sm text-slate-600">Loading the card form…</p> : null}
+      <div id="payment-element" className="bg-white" />
+      {error ? (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+          {!ready && <a className="link block" href="/invoice">Return to invoice lookup</a>}
+        </p>
+      ) : null}
+      <Button onClick={pay} disabled={!ready || busy}>
+        {busy ? 'Paying…' : `Pay ${balanceLabel}`}
+      </Button>
     </div>
   )
 }

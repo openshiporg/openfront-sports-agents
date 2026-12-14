@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { ArrowLeft, ArrowDown } from 'lucide-react'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -17,10 +19,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = [a.sport, athleteLine(a)].filter(Boolean).join(' · ') || undefined
   const base = await getBaseUrl()
   const images = a.photo?.url && base ? [`${base}/athletes/${a.id}/photo?w=1200&f=jpg`] : undefined
-  return { title, description, openGraph: { title, description, type: 'profile', images }, twitter: { card: images ? 'summary_large_image' : 'summary' } }
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: 'profile', images },
+    twitter: { card: images ? 'summary_large_image' : 'summary' },
+  }
 }
 
-const networks: Record<string, [string, string]> = { instagram: ['Instagram', 'https://instagram.com/'], tiktok: ['TikTok', 'https://tiktok.com/@'], x: ['X', 'https://x.com/'], twitter: ['X', 'https://x.com/'], youtube: ['YouTube', 'https://youtube.com/@'] }
+const networks: Record<string, [string, string]> = {
+  instagram: ['Instagram', 'https://instagram.com/'],
+  tiktok: ['TikTok', 'https://tiktok.com/@'],
+  x: ['X', 'https://x.com/'],
+  twitter: ['X', 'https://x.com/'],
+  youtube: ['YouTube', 'https://youtube.com/@'],
+}
 const count = (n: number) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 
 export default async function AthletePage({ params }: Props) {
@@ -31,35 +44,65 @@ export default async function AthletePage({ params }: Props) {
   const social = Object.entries(a.socialHandles || {}).filter(([k, v]) => networks[k] && typeof v === 'string' && v.trim())
   return (
     <Shell name={data.name} mark={<StoreLogoMark />}>
-      <div className={`${page} profile grid gap-6 py-5 md:grid-cols-[2fr_3fr] md:gap-14 md:py-16`}>
-        <div className="md:sticky md:top-24 md:self-start">
-        <AthletePhoto athlete={a} sizes="(min-width:768px) 40vw, 100vw" priority className="profile-photo" />
-        </div>
-        <div className="min-w-0">
-          {a.sport ? <p className="eyebrow">{a.sport}</p> : null}
-          <h1 className="display mt-4 text-4xl font-extrabold uppercase leading-[0.95] tracking-tight text-white md:text-6xl">{a.fullName}</h1>
-          <p className="mt-3 text-lg text-zinc-300">{athleteLine(a)}</p>
-          {social.length ? (
-            <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+      <div className={page}>
+        <Link href="/#athletes" className="back">
+          <ArrowLeft size={18} /> All athletes
+        </Link>
+        <article className="bio">
+          <AthletePhoto athlete={a} sizes="(min-width:760px) 45vw,100vw" priority />
+          <div>
+            <p className="kicker">{a.sport}</p>
+            <h1>{a.fullName}</h1>
+            <dl>
+              {[
+                ['Team', a.team?.name],
+                ['League', a.league],
+                ['Position', a.position],
+              ].map(([label, value]) =>
+                value ? (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ) : null,
+              )}
               {social.map(([k, v]) => {
-                const handle = String(v).trim().replace(/^@/, '')
+                const handle = v.trim().replace(/^@/, '')
                 const followers = Number(a.followerCounts?.[k])
                 return (
-                  <li key={k} className="py-1.5">
-                    {networks[k][0]}: <a className="link" href={networks[k][1] + encodeURIComponent(handle)} rel="noreferrer">@{handle}</a>
-                    {followers > 0 ? <span className="text-zinc-400"> · <span className="font-semibold text-white">{count(followers)}</span> followers</span> : null}
-                  </li>
+                  <div key={k}>
+                    <dt>{networks[k][0]}</dt>
+                    <dd>
+                      <a className="link" href={networks[k][1] + encodeURIComponent(handle)} rel="noreferrer">
+                        @{handle}
+                      </a>
+                      {followers > 0 && <small>{count(followers)} followers</small>}
+                    </dd>
+                  </div>
                 )
               })}
-            </ul>
-          ) : null}
-          <div className="inquiry">
-          <h2 className="display text-xl font-bold uppercase tracking-tight text-white md:text-2xl">Partnership inquiry</h2>
-          <p className="mb-6 mt-2 max-w-md text-sm text-zinc-400">It goes to {a.fullName}&apos;s agent{data.name ? ` at ${data.name}` : ''}, who replies by email.</p>
-          <InquiryForm athleteId={a.id} athleteName={a.fullName} formKey={randomUUID()} />
+            </dl>
+            <a href="#inquiry" className="cta">
+              Discuss a partnership <ArrowDown size={18} />
+            </a>
           </div>
-        </div>
+        </article>
       </div>
+      <section id="inquiry" className="inquiry">
+        <div className="wrap split">
+          <div>
+            <p className="kicker">{a.fullName}</p>
+            <h2 className="title">
+              Partnership <em>inquiry</em>
+            </h2>
+            <p>
+              Tell {a.fullName}&apos;s agent{data.name ? ' at ' + data.name : ''} about your proposal. They’ll reply by
+              email.
+            </p>
+          </div>
+          <InquiryForm athleteId={a.id} athleteName={a.fullName} formKey={randomUUID()} />
+        </div>
+      </section>
     </Shell>
   )
 }

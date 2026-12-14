@@ -1,47 +1,79 @@
 'use client'
-
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Search } from 'lucide-react'
 import { AthletePhoto, athleteLine, type Athlete } from '../screens/Shell'
 
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
-
-export function Roster({ athletes }: { athletes: Athlete[] }) {
-  const [sport, setSport] = useState<string | null>(null)
-  const sports = [...new Set(athletes.map(a => a.sport).filter(Boolean) as string[])].sort()
-  const shown = sport ? athletes.filter(a => a.sport === sport) : athletes
+export function Roster({ athletes, hasSpotlight }: { athletes: Athlete[]; hasSpotlight: boolean }) {
+  const Heading = hasSpotlight ? 'h2' : 'h1'
+  const search = useRef<HTMLInputElement>(null)
+  const [sport, setSport] = useState('')
+  const [query, setQuery] = useState('')
+  const sports = [...new Set(athletes.flatMap((a) => (a.sport ? [a.sport] : [])))].sort()
+  const shown = athletes.filter(
+    (a) => (!sport || sport === a.sport) && a.fullName.toLowerCase().includes(query.trim().toLowerCase()),
+  )
   return (
     <>
-      <div className="roster-head">
-        <div>
-          <h2 className="display">The roster</h2>
-          <p className="mt-3 text-sm text-zinc-700">Select an athlete to contact their agent about a partnership.</p>
-        </div>
-        {sports.length > 1 && <div role="group" aria-label="Filter by sport" className="filters">
-          {[null, ...sports].map(s => (
-            <button key={s ?? ''} type="button" aria-pressed={sport === s} onClick={() => setSport(s)}>
-              {s || 'All'} <sup>{s ? athletes.filter(a => a.sport === s).length : athletes.length}</sup>
-            </button>
-          ))}
-        </div>}
+      <div className="headline">
+        <Heading>
+          Full <em>roster</em>
+        </Heading>
+        <label className="search">
+          <Search size={18} />
+          <input
+            ref={search}
+            type="search"
+            aria-label="Search by name"
+            placeholder="Search by name"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
       </div>
-      <ul className="lineup">
-        {shown.map(a => {
+      <div className="filters" role="group" aria-label="Filter by sport">
+        {['', ...sports].map((s) => (
+          <button key={s} aria-pressed={s === sport} onClick={() => setSport(s)}>
+            {s || 'All sports'}
+          </button>
+        ))}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {shown.length} {shown.length === 1 ? 'athlete' : 'athletes'} shown
+      </p>
+      <ul className="directory-list">
+        {shown.map((a) => {
           const followers = Object.values(a.followerCounts || {}).reduce((n, v) => n + (Number(v) || 0), 0)
           return (
             <li key={a.id}>
-              <Link href={'/athletes/' + a.id}>
-                <AthletePhoto athlete={a} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 46vw" />
-                <h3>{a.fullName} <ArrowUpRight aria-hidden /></h3>
-                <p>{[a.sport, athleteLine(a)].filter(Boolean).join(' · ')}</p>
-                {followers > 0 && <p>{compact.format(followers)} followers</p>}
+              <Link prefetch={false} href={'/athletes/' + a.id}>
+                <AthletePhoto athlete={a} sizes="90px" />
+                <h3>{a.fullName}</h3>
+                <strong>{a.sport}</strong>
+                <p>{athleteLine(a)}</p>
+                <span>{followers > 0 && compact.format(followers) + ' followers'}</span>
+                <ArrowUpRight aria-hidden />
               </Link>
             </li>
           )
         })}
       </ul>
-      <p aria-live="polite" className="sr-only">{shown.length} {shown.length === 1 ? 'athlete' : 'athletes'} shown</p>
+      {!shown.length && (
+        <p className="empty">
+          No athletes found.{' '}
+          <button
+            className="link"
+            onClick={() => {
+              setSport('')
+              setQuery('')
+              search.current?.focus()
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
+      )}
     </>
   )
 }
