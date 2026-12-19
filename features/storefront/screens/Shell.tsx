@@ -1,44 +1,65 @@
 import Link from 'next/link'
-import { Tinos } from 'next/font/google'
-import { ArrowUpRight } from 'lucide-react'
 import '../storefront.css'
 
-const serif = Tinos({ weight: '400', style: 'italic', subsets: ['latin'], variable: '--font-shop-serif', adjustFontFallback: false })
+function Navigation({ home }: { home?: boolean }) {
+  return (
+    <>
+      <Link href="/" aria-current={home ? 'page' : undefined}>
+        Home
+      </Link>
+      <a href="/#athletes">Athletes</a>
+      <a href="/#services">Services</a>
+      <a href="/#about">About</a>
+    </>
+  )
+}
 
 export const page = 'wrap'
 export function Shell({
   name,
+  home,
   mark,
   children,
 }: {
+  home?: boolean
   name?: string | null
   mark?: React.ReactNode
   children: React.ReactNode
 }) {
+  const brand = (
+    <Link className="wordmark" href="/">
+      {mark}
+      <span>{name || 'Sports Agency'}</span>
+    </Link>
+  )
   return (
-    <div className={`shop ${serif.variable}`}>
+    <div className="shop">
       <header className="mast wrap">
-        <Link className="wordmark" href="/">
-          {mark}
-          <span>{name || 'Home'}</span>
-        </Link>
-        <nav aria-label="Main">
-          <Link href="/#athletes">Athletes</Link>
-          <Link className="billing-link" href="/invoice">
-            Pay an invoice <ArrowUpRight size={17} />
-          </Link>
-        </nav>
-      </header>
-      <main>{children}</main>
-      <footer>
-        <div className="wrap">
-          <Link href="/">{name || 'Home'}</Link>
-          <nav aria-label="Footer">
-            <Link href="/">Home</Link>
-            <Link href="/#athletes">Athletes</Link>
-            <Link href="/invoice">Pay an invoice</Link>
+        <div className="capsule">
+          {brand}
+          <nav aria-label="Main">
+            <Navigation home={home} />
           </nav>
         </div>
+        <div className="mast-actions">
+          <Link className="billing" href="/invoice">
+            Pay an invoice
+          </Link>
+          <a className="pill dark" href="/#contact">
+            Contact Us
+          </a>
+        </div>
+      </header>
+      <main>{children}</main>
+      <footer className="metal wrap">
+        {brand}
+        <nav aria-label="Footer">
+          <Navigation />
+          <a href="/#contact">Contact</a>
+        </nav>
+        <Link className="pill" href="/invoice">
+          Pay an invoice
+        </Link>
       </footer>
     </div>
   )
@@ -63,7 +84,10 @@ export const athleteLine = (a: Athlete) => [a.position, a.team?.name, a.league].
 const WIDTHS = [240, 480, 800, 1200]
 export const athletePhoto = (a: Athlete) =>
   a.photo?.url
-    ? { src: `/athletes/${a.id}/photo?w=800`, srcSet: WIDTHS.map((w) => `/athletes/${a.id}/photo?w=${w} ${w}w`).join(', ') }
+    ? {
+        src: `/athletes/${a.id}/photo?w=800`,
+        srcSet: WIDTHS.map((w) => `/athletes/${a.id}/photo?w=${w} ${w}w`).join(', '),
+      }
     : { src: a.image || undefined, srcSet: undefined }
 
 /* eslint-disable @next/next/no-img-element */

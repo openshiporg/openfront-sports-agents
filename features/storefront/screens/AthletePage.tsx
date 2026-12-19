@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { ArrowLeft, ArrowDown } from 'lucide-react'
 import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
@@ -7,6 +6,7 @@ import { getAthlete } from '../lib/data'
 import { getBaseUrl } from '@/features/dashboard/lib/getBaseUrl'
 import { Shell, AthletePhoto, athleteLine, page, type Athlete } from './Shell'
 import { StoreLogoMark } from '../components/StoreLogoMark'
+import { DirectoryBack } from '../components/Roster'
 import { InquiryForm } from './InquiryForm'
 
 type Props = { params: Promise<{ id: string }> }
@@ -45,9 +45,9 @@ export default async function AthletePage({ params }: Props) {
   return (
     <Shell name={data.name} mark={<StoreLogoMark />}>
       <div className={page}>
-        <Link href="/#athletes" className="back">
+        <DirectoryBack player={a.id}>
           <ArrowLeft size={18} /> All athletes
-        </Link>
+        </DirectoryBack>
         <article className="bio">
           <AthletePhoto athlete={a} sizes="(min-width:760px) 45vw,100vw" priority />
           <div>
