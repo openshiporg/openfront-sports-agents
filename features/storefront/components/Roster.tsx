@@ -64,6 +64,11 @@ export function DirectoryBack({ player, children }: { player: string; children: 
   )
 }
 
+// Match pasted names without changing the text shown or restored on profile return.
+function searchName(value: string) {
+  return value.normalize('NFC').toLowerCase().trim().replace(/\s+/g, ' ').replace(/[‘’]/g, "'").replace(/[‐‑]/g, '-')
+}
+
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 export function Roster({ athletes, hasSpotlight }: { athletes: Athlete[]; hasSpotlight: boolean }) {
   const Heading = hasSpotlight ? 'h2' : 'h1'
@@ -93,6 +98,8 @@ export function Roster({ athletes, hasSpotlight }: { athletes: Athlete[]; hasSpo
       setSport(athletes.some((a) => a.sport === visit.sport) ? visit.sport : '')
       setOrigin(visit.player)
     }
+    // Don't resurrect a removed sport if it reappears on a later refresh.
+    setSport(current => current && !athletes.some(a => a.sport === current) ? '' : current)
     restore()
     function resetVisibility() {
       if (section && location.hash !== '#athletes') delete section.dataset.rosterReturn
@@ -134,8 +141,11 @@ export function Roster({ athletes, hasSpotlight }: { athletes: Athlete[]; hasSpo
     setOrigin(null)
   }
   const sports = [...new Set(athletes.flatMap((a) => (a.sport ? [a.sport] : [])))].sort()
+  // Keep the controls, results and saved visit consistent even before effects run.
+  const activeSport = sports.includes(sport) ? sport : ''
+  const term = searchName(query)
   const shown = athletes.filter(
-    (a) => (!sport || sport === a.sport) && a.fullName.toLowerCase().includes(query.trim().toLowerCase()),
+    (a) => (!activeSport || activeSport === a.sport) && (!term || searchName(a.fullName).includes(term)),
   )
   return (
     <>
@@ -157,7 +167,7 @@ export function Roster({ athletes, hasSpotlight }: { athletes: Athlete[]; hasSpo
       </div>
       <div className="filters" role="group" aria-label="Filter by sport">
         {['', ...sports].map((s) => (
-          <button key={s} aria-pressed={s === sport} onClick={() => { forget(); setSport(s) }}>
+          <button key={s} aria-pressed={s === activeSport} onClick={() => { forget(); setSport(s) }}>
             {s || 'All sports'}
           </button>
         ))}
@@ -171,7 +181,7 @@ export function Roster({ athletes, hasSpotlight }: { athletes: Athlete[]; hasSpo
           return (
             <li key={a.id}>
               <Link prefetch={false} href={'/athletes/' + a.id} data-player={a.id}
-                onNavigate={() => remember(sport, query, a.id)}>
+                onNavigate={() => remember(activeSport, query, a.id)}>
                 <AthletePhoto athlete={a} sizes="90px" />
                 <h3>{a.fullName}</h3>
                 <strong>{a.sport}</strong>
