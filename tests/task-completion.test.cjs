@@ -31,11 +31,13 @@ const tasks = [
   { id: 'b', title: 'Follow up', athlete: { fullName: 'Blair' } },
   { id: 'c', title: 'Review schedule' },
 ]
+const mine = tasks.filter(t => t.assignee?.id === 'me')
 const page = load('features/platform/tasks/screens/TasksPage.tsx', {
+  'next/link': {},
   '../../components/CommandButton': commands,
   '../../components/Section': { PlatformPage: 'main', Section: 'section', Row: 'div', Cell: 'span' },
   '../../components/ScrollTabs': {}, '../../components/StatusLabel': {}, '../components/AddTask': {},
-  '../../lib/query': { platformQuery: async () => ({ tasks, authenticatedItem: { id: 'me' } }), day: () => '' },
+  '../../lib/query': { platformQuery: async () => ({ tasks, count: tasks.length, authenticatedItem: { id: 'me', tasks: mine, count: mine.length } }), day: () => '' },
 }).default
 
 async function buttons(show) {
