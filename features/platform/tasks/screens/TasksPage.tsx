@@ -24,7 +24,12 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             <Cell className="font-medium"><StatusLabel value={t.priority} className="mr-2" />{t.title}</Cell>
             <Cell muted>{[t.athlete?.fullName, t.assignee?.name].filter(Boolean).join(' · ')}</Cell>
             <Cell muted>{day(t.dueAt)}</Cell>
-            <CommandButton operation="completeTask" args={{ taskId: t.id }} label="Complete" />
+            <CommandButton
+              operation="completeTask"
+              args={{ taskId: t.id }}
+              label="Complete"
+              ariaLabel={['Complete', t.title, t.athlete?.fullName, t.assignee?.name, day(t.dueAt)].filter(Boolean).join(' · ')}
+            />
           </Row>
         )) : <Empty>{show === 'mine' ? 'Nothing assigned to you' : 'No open tasks'}</Empty>}
       </Section>
